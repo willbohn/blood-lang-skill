@@ -12,6 +12,12 @@
 - [x] Document supported installation, project manifests, dependencies, formatting, build, run and test in [the toolchain guide](references/toolchain.md). In an isolated workspace, reproduce a minimal package from [examples/hello/](examples/hello/) with a pinned toolchain. [Passing run, deliberate compile failure and repair](references/toolchain.md#results).
 - [ ] Add `references/language.md` with runnable pairs for syntax, generics, matching, refinements, ownership, views and typed errors. Show why moving a borrowed owner fails and when a runtime check is needed. Require the expected diagnostic, not just any failure.
 
+## 0.4 · Independent verification and skill hardening
+
+- [ ] After 0.3, give at least two different model families the same unseen programming and debugging tasks in separate fresh sessions. Provide only the task, the installed skill and the pinned Blood toolchain. Withhold worked solutions and other reviewers’ answers.
+- [ ] Record the actual models, prompts, expected and observed results in `tests/independent-review.md`. Identify missing steps, misleading explanations and invented APIs. Resolve disagreements by running minimal cases against the pinned compiler and checking the matching upstream sources, not by voting.
+- [ ] Correct each confirmed gap, add a regression test and rerun the failed task in a fresh session without hints. Link the before-and-after evidence here.
+
 ## 0.5 · Build and test an application
 
 - [ ] Build a small JSON note CLI under `examples/notes/`. Trace standard library calls and generated serialization in `references/applications.md`. Test valid input, malformed input and failed atomic replacement with a fixed clock and simulated storage. Confirm original data survives.
@@ -25,7 +31,8 @@
 ## 1.0 · Validate the installed skill
 
 - [ ] Keep `SKILL.md` short and index every reference for on-demand loading. Follow the [update process](README.md#updating-the-guide). Verify all installed files against merged sources and open each reference through `skill_view`.
-- [ ] From a clean checkout in a fresh session, use the installed guide to build a new CLI, repair a borrow error, handle a failed write, choose the correct race policy and assess a CLI migration. Save prompts, expected outcomes and actual results in `tests/acceptance.md`. Require all to pass without invented APIs or manual corrections. Fix gaps and repeat failed cases before tagging 1.0.
+- [ ] From a clean checkout in a fresh session, use the installed guide to build a new CLI, repair a borrow error, handle a failed write, choose the correct race policy and assess a CLI migration. Save prompts, expected outcomes and actual results in `tests/acceptance.md`. Require all to pass without invented APIs or manual corrections.
+- [ ] Before tagging 1.0, repeat the independent review from 0.4 across the full acceptance suite above. Record each model’s results in `tests/acceptance.md`. Fix gaps and rerun failed cases in fresh sessions until every model passes every case.
 
 ## Working rules
 
