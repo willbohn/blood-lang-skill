@@ -1,0 +1,6 @@
+// Pin the compiler for this standalone executable.
+Package {
+    name: "hello"
+    toolchain: "0.0.22"
+    entry: "hello.main"
+}
