@@ -5,7 +5,7 @@
 ## 0.2 · Establish the source baseline
 
 - [x] **A. Reconcile upstream.** [Source comparison and corrections](references/sources.md). Start at [this revision](https://github.com/anomalyco/blood/tree/2a40860b47b567df8b98337c42bf0cb6675340ac), check for newer releases, and compare `skills/blood`, `docs`, `examples`, `compiler` and `std` with [our guide](SKILL.md) and [the site](https://blood-lang.org/). In `references/sources.md`, link pinned evidence for each existing topic, flag conflicts or unknowns and correct outdated guidance. Identify which workflows our skill adds. Do not copy upstream instructions or install their skill.
-- [ ] **B. Check CLI compatibility.** In `references/cli.md`, pair bgrep, bfd, bdu, bjq and bawk with their documented counterparts. Save one normal and one edge case per pair under `examples/cli/`. Compare output, diagnostics and exit status, including bgrep flag semantics. Record versions and gaps rather than promising drop-in compatibility.
+- [x] **B. Check CLI compatibility.** [Versions, results and gaps](references/cli.md) for bgrep, bfd, bdu, bjq and bawk against their documented counterparts. [Replay the normal and edge cases](examples/cli/README.md) to compare output, diagnostics and exit status, including bgrep flag semantics.
 
 ## 0.3 · Prove the toolchain
 

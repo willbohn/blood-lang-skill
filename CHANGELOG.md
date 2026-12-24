@@ -6,6 +6,7 @@
 
 - Skill development roadmap with source checks, executable exercises and release criteria.
 - [Source baseline](references/sources.md) for the 0.1.0 guide, including differences between the pinned code, website and releases.
+- [CLI comparisons](references/cli.md) and [replay cases](examples/cli/README.md) for five Linux tool pairs. The checks caught a missing file row with `bdu -ab` and different encoding diagnostics with `bgrep -E`.
 
 ### Fixed
 
