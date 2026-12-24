@@ -14,4 +14,6 @@ See the [development roadmap](ROADMAP.md) for the next task and acceptance crite
 
 Review upstream releases weekly during pre-alpha and revisit affected sections after breaking changes. This is a suggested cadence, not a scheduled job. Record the source revision or date, distinguish published claims from local results, and include the command and result for any tested example.
 
-Use a pull request to update [SKILL.md](SKILL.md), affected references and the [changelog](CHANGELOG.md). The Hermes installation is a separate copy. After merging, compare installed files with the previous baseline. Reconcile local edits before applying merged text through `skill_manage`. Confirm the guide and each changed reference with `skill_view` and the [comparison checks](AGENTS.md).
+Use a pull request to update [SKILL.md](SKILL.md), affected references and the [changelog](CHANGELOG.md). GitHub Actions checks the installable guide, local links and reference index. It does not prove language behavior or replace the roadmap reviews.
+
+The maintainer device shares local edits immediately. Only locally generated learning proposals limited to `SKILL.md` and indexed Markdown references qualify for automatic merging after CI and automated review of the same revision. Other PRs follow the normal review process. The device updates clean `main` checkouts and the shared installation separately. It never switches branches or discards edits. If blocked, inspect `journalctl --user -u hermes-skill-sync.service` and compare both copies before reconciling.

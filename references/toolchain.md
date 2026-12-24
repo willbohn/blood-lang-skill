@@ -40,7 +40,7 @@ f2189452575967f00d754e8a9c67dc6a915f9d8e8110b65514dcf52547e20b7b
 | `blood lint` | `ok: 0 lint findings` |
 | `blood test` | `ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0` |
 | `blood build -o ./hello-bin` | `ok: built hello.main -> ./hello-bin` |
-| `./hello-bin` and `blood run` | `Hello, Blood!` each |
+| `./hello-bin` and `blood run` | Both print “Hello, Blood!” |
 
 **Deliberate failure.** Replace the string literal in `greeting()` on line 5 with `false`. Expect a `bool` where the function promises `str`. `blood build -o ./broken` exited 1 as expected, with empty stdout, no `broken` executable and this stderr:
 
