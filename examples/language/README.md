@@ -42,6 +42,9 @@ matches() {
     local header
     IFS= read -r header <err || return 2
     [[ $header =~ ^\[[a-z]+\]\ rejected\ $1(:|\ ) && $header == *"$3"* ]] || return 1
+    # Match the first file span and require it to end the header.
+    [[ $header =~ \ at\ ([^[:space:]]+:[0-9]+:[0-9]+) ]] || return 1
+    [[ ${BASH_REMATCH[1]} == "main.blood:$2" ]] || return 1
     [[ ${header#* at main.blood:} =~ ^$2(\ \(expr\ [0-9]+\))?$ ]]
 }
 
@@ -70,12 +73,17 @@ verify
 reject '19s/12/false/'
 matches type_mismatch 19:36 'found `bool`'
 rc=0
-matches contract_violation_static 19:36 hello.december || rc=$?
+matches contract_violation_static 19:36 'found `bool`' || rc=$?
 test "$rc" = 1
 rc=0
 matches type_mismatch 19:37 'found `bool`' || rc=$?
 test "$rc" = 1
-printf 'Controls: rejected the wrong diagnostic and the wrong location\n'
+# Synthetic header: a matching secondary span must not hide a wrong file.
+printf '%s\n' '[check] rejected type_mismatch: found `bool` at std/core.blood:1:1; also at main.blood:19:36' >err
+rc=0
+matches type_mismatch 19:36 'found `bool`' || rc=$?
+test "$rc" = 1
+printf 'Controls: rejected the wrong diagnostic, column and primary file\n'
 
 pair '4s/n: u8/n u8/' syntax_error 4:21 'expected `:`'
 pair '6s/: Eq//' trait_impl 6:39 'required trait for `T`'
