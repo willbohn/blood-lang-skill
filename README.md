@@ -2,7 +2,9 @@
 
 Start with [the Blood guide](SKILL.md) or ask Hermes to use `blood-lang`. This private project tracks what we learn from the [upstream repository](https://github.com/anomalyco/blood) and [language examples](https://blood-lang.org/).
 
-The [source baseline](references/sources.md) compares the 0.1.0 guide with upstream documentation, code and site examples. The [CLI results](references/cli.md) cover five tool pairs on Linux. [Replay the cases](examples/cli/README.md) before replacing a command. We have not compiled the language examples or reproduced the benchmarks.
+Use the [toolchain guide](references/toolchain.md) to build and test [hello](examples/hello/) with Blood 0.0.22 on Linux x86-64. The replay breaks and repairs a copy of the package, leaving the checkout untouched.
+
+The [source baseline](references/sources.md) compares the 0.1.0 guide with upstream documentation, code and site examples. The [CLI results](references/cli.md) cover five tool pairs on Linux. [Replay the cases](examples/cli/README.md) before replacing a command. The site's language examples and benchmarks remain unverified locally.
 
 See the [development roadmap](ROADMAP.md) for the next task and acceptance criteria.
 
