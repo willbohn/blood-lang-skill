@@ -5,7 +5,7 @@
 ### Added
 
 - [Blood 0.0.22 toolchain guide](references/toolchain.md) and [hello package](examples/hello/) with an offline build, a deliberate type error and a verified repair on Linux x86-64.
-- Skill development roadmap with source checks, executable exercises and release criteria.
+- [Skill development roadmap](ROADMAP.md) with source checks, executable exercises, independent multi-model review at 0.4 and a full acceptance review before 1.0.
 - [Source baseline](references/sources.md) for the 0.1.0 guide, including differences between the pinned code, website and releases.
 - [CLI comparisons](references/cli.md) and [replay cases](examples/cli/README.md) for five Linux tool pairs. The checks caught a missing file row with `bdu -ab` and different encoding diagnostics with `bgrep -E`.
 
