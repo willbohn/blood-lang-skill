@@ -38,4 +38,4 @@
 
 B and toolchain work can proceed independently after A. Application and target tests require a working compiler. If blocked, record the missing prerequisite and leave the item open. Never infer test results from documentation.
 
-For each change, cite a revision or access date, label evidence as documented, source-inspected or executed, and record reproducible commands, environment and expected versus actual outcomes for executed cases. Link the evidence beside each completed checkbox. Review releases weekly during pre-alpha and rerun affected cases after breaking changes. Keep synchronization manual and preserve local edits.
+For each change, cite a revision or access date, label evidence as documented, source-inspected or executed, and record reproducible commands, environment and expected versus actual outcomes for executed cases. Link the evidence beside each completed checkbox. Review releases weekly during pre-alpha and rerun affected cases after breaking changes. Follow the [sync rules](README.md#updating-the-guide) and preserve local edits.
