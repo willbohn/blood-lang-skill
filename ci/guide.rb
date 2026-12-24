@@ -23,5 +23,6 @@ meta = YAML.safe_load(header)
 abort 'Wrong skill' unless meta['name'] == 'blood-lang' && meta['author'] == 'Hermes'
 abort 'Invalid description' unless meta['description'].to_s.match?(/\A.{1,59}\.\z/)
 abort 'Missing verification' unless body.match?(/^## Verification$/)
-files.drop(1).each { |f| abort "Unindexed: #{f}" unless body.include?(f) }
+indexed = body.scan(/\[[^\]\n]+\]\((references\/[^)#]+)(?:#[^)]*)?\)/).flatten
+files.drop(1).each { |f| abort "Unindexed: #{f}" unless indexed.include?(f) }
 puts "Checked #{files.size} installable Markdown files"
