@@ -9,7 +9,7 @@ metadata:
 ---
 # Blood Language and CLI Tools
 
-Use Blood's ownership and effect contracts to explain code and design tests. The [toolchain guide](references/toolchain.md) covers a tested package on Linux x86-64. The [source baseline](references/sources.md) covers unexecuted site examples and the [CLI comparisons](references/cli.md) record local runs of five tool pairs.
+Use the [toolchain guide](references/toolchain.md) to build a pinned package and the [language guide](references/language.md) to diagnose compiler errors. The [source baseline](references/sources.md) covers site claims and the [CLI comparisons](references/cli.md) record local runs of five tool pairs.
 
 ## When to Use
 
@@ -41,7 +41,7 @@ Load `skill_view(name="blood-lang", file_path="references/toolchain.md")` for in
 
 ## Procedure
 
-1. **Identify the contract.** Blood checks ownership without a garbage collector or explicit lifetime parameters. For `fn longer(x: str, y: str) -> view str`, trace both possible owners. The loan lasts through the view's last use. Until then, don't move the owner or write to borrowed storage. For refinements, distinguish an invalid literal from runtime input. The site's `Month` uses `where` to restrict values to 1–12. It shows `quarter(13)` as a compile error. `Month.check(n)` returns an `Option<Month>`.
+1. **Identify the contract.** For `fn longer(x: str, y: str) -> view str`, trace both possible owners. Moving either before the last read through the view or an alias gives `live_view`. Reading an owner after transfer gives `use_after_move`. For a `Month` restricted to 1–12, `quarter(13)` gives `contract_violation_static` on 0.0.22. For runtime input, match `Month.check(n)` and pass only the `.Some(m)` payload to `quarter`.
 2. **Separate dependencies from failures.** In `save_note`, `needs { std.sys.Fs, std.sys.Clock }` specifies services; `fails { std.sys.IoError }` identifies errors. `std.sys.Fs.write_atomic(path, body)?` propagates failure. Use `provide` to change implementations without changing the function. Pair `std.sys.MemFs` with `std.sys.Clock.Fixed` to check a zero timestamp without disk access.
 3. **Choose a test that can expose the defect.**
    - Atomicity: provide `std.sim.SimDisk`, `std.sys.SimFs` and `std.sys.Clock.Fixed`. Write the original, then set `std.sim.Disk.faults(.{ eio_at: 2, space: 0 })` as in the demo. This injects an I/O error, not a full disk. Zero disables the space limit. Use `try` on the replacement and assert both `.Err` and unchanged contents.
