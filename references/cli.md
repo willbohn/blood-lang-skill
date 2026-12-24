@@ -6,6 +6,8 @@
 
 Arch Linux x86-64 (AVX2), kernel `7.3.9-arch1-1`, Bubblewrap 0.13.1, Bash 5.3.20, Python 3.14.10 and gzip 1.15. The [replay block](https://github.com/willbohn/blood-lang-skill/blob/main/examples/cli/README.md) creates the fixtures on a fresh tmpfs with no network, `LC_ALL=C`, `HOME=/tmp` and `PATH=/usr/bin`. Both commands read the same files with stdin from `/dev/null` and separate files for stdout and stderr.
 
+The link follows `main`. For the tested copy, check `sha256sum examples/cli/README.md` against `b6bb8d19c6f831fbc5c6ffb1883b4bfe92049413de7e9525fd20639ddcaf1d0e`. The original Arch packages were `ripgrep 16.0.0-1`, `fd 10.5.2-1`, `coreutils 9.12-3`, `jq 1.8.2-1` and `gawk 5.4.2-1`. Record version changes as a new comparison.
+
 **Documented pairs** come from the [switcher table](https://github.com/anomalyco/blood/blob/2a40860b47b567df8b98337c42bf0cb6675340ac/apps/blood-tools/README.md#L41-L47). No switcher ran. Each formula link pins the official `linux-x64` archive URL and SHA-256 checked before extraction. Versions come from `--version` on the actual executables, not the source revision.
 
 | Original in `/usr/bin` | Candidate in `/blood` (sandbox only) |
@@ -18,7 +20,7 @@ Arch Linux x86-64 (AVX2), kernel `7.3.9-arch1-1`, Bubblewrap 0.13.1, Bash 5.3.20
 
 ## Results
 
-Run each original command again with just the executable replaced. The original's observed `[stdout, stderr, exit]` is the expected result for exact compatibility. **Same** means all three matched, including final newlines. Strings use JSON escapes and UTF-8. The first case per pair is the normal case.
+Run each original command again with just the executable replaced. The original's observed `[stdout, stderr, exit]` is the expected result for exact compatibility. **Same** means all three matched, including final newlines. Compare decoded JSON strings: `\u00e9` and `é` represent the same character. The first case per pair is the normal case.
 
 | Case | Original command | Expected (original) | Observed (Blood) |
 |---|---|---|---|

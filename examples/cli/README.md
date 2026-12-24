@@ -1,8 +1,12 @@
 # Replay the CLI comparisons
 
-Use an AVX2 Linux x86-64 host with Bubblewrap, Bash, Python 3, gzip and the [recorded tools](../../references/cli.md). In a fresh scratch directory, download the `linux-x64` archives from the linked formulas. Verify each archive with `sha256sum` against its formula before extracting just the named executable into `bin/`. No switcher or shell profile changes are needed.
+Use Arch Linux x86-64 with AVX2, Bubblewrap, Bash, Python 3.10+, gzip and the [recorded tools](../../references/cli.md). The mounts assume Arch's `/usr/lib` layout and permission to create user namespaces.
 
-From that scratch directory, run this block in Bash. The sandbox mounts the executables read-only and discards the fixtures on exit. Each JSON line gives the case, executable, stdout, stderr and status. Compare both lines per case with the [results](../../references/cli.md#results). The block records nonzero statuses rather than treating them as setup failures.
+In a fresh scratch directory, download the `linux-x64` archives from the linked formulas. Verify each archive with `sha256sum` against its formula before extracting just the named executable into `bin/`. No switcher or shell profile changes are needed.
+
+From that scratch directory, run this block in Bash. The sandbox mounts the executables read-only and discards the fixtures on exit. Check the version lines on stderr against the recorded versions before attributing any differences to Blood.
+
+Expect 24 JSON lines on stdout. Each gives the case, executable, stdout, stderr and status. Compare the decoded values for both tools with the [results](../../references/cli.md#results). A stream with invalid UTF-8 appears as an object containing its full bytes in hex. A successful replay means the recorder finished, not that every command succeeded or matched.
 
 ```bash
 bwrap --die-with-parent --unshare-all --ro-bind /usr /usr \
@@ -11,6 +15,11 @@ bwrap --die-with-parent --unshare-all --ro-bind /usr /usr \
     --chdir /tmp --clearenv --setenv PATH /usr/bin --setenv HOME /tmp \
     --setenv LC_ALL C /usr/bin/bash --noprofile --norc <<'CASES'
 set -euo pipefail
+for tool in /usr/bin/{rg,fd,du,jq,awk,gzip} /blood/{bgrep,bfd,bdu,bjq,bawk}; do
+    version=$("$tool" --version </dev/null)
+    printf '%s: %s\n' "$tool" "${version%%$'\n'*}" >&2
+done
+
 mkdir tree sizes
 printf 'one\nTODO next\n' > lines
 printf 'TODO caf\351\n' | /usr/bin/gzip -n > log.gz
@@ -27,8 +36,14 @@ pair() {
         status=0
         "$bin" "$@" </dev/null >out 2>err || status=$?
         /usr/bin/python3 -c 'import json, pathlib, sys
-print(json.dumps([sys.argv[1], sys.argv[2], pathlib.Path("out").read_bytes().decode(),
-                  pathlib.Path("err").read_bytes().decode(), int(sys.argv[3])]))' "$id" "$bin" "$status"
+def stream(path: str) -> str | dict[str, str]:
+    data = pathlib.Path(path).read_bytes()
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return {"hex": data.hex()}
+print(json.dumps([sys.argv[1], sys.argv[2], stream("out"), stream("err"),
+                  int(sys.argv[3])]))' "$id" "$bin" "$status"
     done
 }
 

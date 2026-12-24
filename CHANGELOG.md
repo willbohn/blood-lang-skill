@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- The [CLI replay](examples/cli/README.md) now checks for missing tools, reports versions and preserves non-UTF-8 output without stopping the remaining cases.
 - Corrected the simulated write fault, race comparison and ownership guidance. Distinguished compiler releases from CLI packages and removed an unsupported benchmark attribution.
 
 ## 0.1.0

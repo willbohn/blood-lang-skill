@@ -1,6 +1,6 @@
 # Blood source baseline
 
-Compared [our 0.1.0 guide](https://github.com/willbohn/blood-lang-skill/blob/caefc90dee771c61fc7f7f5af5dfab426774db36/SKILL.md) with [Blood `2a40860`](https://github.com/anomalyco/blood/tree/2a40860b47b567df8b98337c42bf0cb6675340ac) and the [live site](https://blood-lang.org/) on 2026-12-24 UTC. **Documented** means published guidance or a site claim. **Source-inspected** means code or assertions read at the linked revision. **Executed:** no Blood programs, CLI comparisons or benchmarks. The deployed site's revision is unknown.
+Compared [our 0.1.0 guide](https://github.com/willbohn/blood-lang-skill/blob/caefc90dee771c61fc7f7f5af5dfab426774db36/SKILL.md) with [Blood `2a40860`](https://github.com/anomalyco/blood/tree/2a40860b47b567df8b98337c42bf0cb6675340ac) and the [live site](https://blood-lang.org/) on 2026-12-24 UTC. **Documented** means published guidance or a site claim. **Source-inspected** means code or assertions read at the linked revision. **Executed:** only the separate [CLI comparisons](cli.md). We did not run the language examples or benchmarks. The deployed site's revision is unknown.
 
 ## Scope and releases
 
