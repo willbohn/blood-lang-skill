@@ -10,7 +10,7 @@
 ## 0.3 · Prove the toolchain
 
 - [x] Document supported installation, project manifests, dependencies, formatting, build, run and test in [the toolchain guide](references/toolchain.md). In an isolated workspace, reproduce a minimal package from [examples/hello/](examples/hello/) with a pinned toolchain. [Passing run, deliberate compile failure and repair](references/toolchain.md#results).
-- [ ] Add `references/language.md` with runnable pairs for syntax, generics, matching, refinements, ownership, views and typed errors. Show why moving a borrowed owner fails and when a runtime check is needed. Require the expected diagnostic, not just any failure.
+- [x] Add a [language guide](references/language.md) with [runnable pairs](examples/language/README.md) for syntax, generics, matching, refinements, ownership, views and typed errors. Show why moving a borrowed owner fails and when a runtime check is needed. [Check the diagnostic and location](references/language.md#replay-results), not just any failure.
 
 ## 0.4 · Independent verification and skill hardening
 

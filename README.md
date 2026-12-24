@@ -4,7 +4,9 @@ Start with [the Blood guide](SKILL.md) or ask Hermes to use `blood-lang`. This p
 
 Use the [toolchain guide](references/toolchain.md) to build and test [hello](examples/hello/) with Blood 0.0.22 on Linux x86-64. The replay breaks and repairs a copy of the package, leaving the checkout untouched.
 
-The [source baseline](references/sources.md) compares the 0.1.0 guide with upstream documentation, code and site examples. The [CLI results](references/cli.md) cover five tool pairs on Linux. [Replay the cases](examples/cli/README.md) before replacing a command. The site's language examples and benchmarks remain unverified locally.
+Use the [language guide](references/language.md) to distinguish a live borrow from a use after move, or a bad literal from invalid runtime input. [Replay the ten repairs](examples/language/README.md) with the archive from hello.
+
+The [source baseline](references/sources.md) compares the 0.1.0 guide with upstream documentation, code and site examples. The local exercises test selected rules, not the site's full examples or benchmarks. The [CLI results](references/cli.md) cover five tool pairs on Linux. [Replay the cases](examples/cli/README.md) before replacing a command.
 
 See the [development roadmap](ROADMAP.md) for the next task and acceptance criteria.
 
