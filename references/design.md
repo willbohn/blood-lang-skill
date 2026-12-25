@@ -90,16 +90,34 @@ From the model analysis, not checked frame by frame: there is a continuous narra
 - Don't imply Anomaly made or endorsed the work. Don't reuse their footage, music, mascot or logo. The site code is MIT and the fonts are OFL; videos have no stated licence.
 - Avoid multi-colour syntax themes, gradient meshes, glass cards, slow cross-dissolves, captions burnt in word by word, and horror clichés such as dripping fonts or splatter.
 
-## Make a video
+## Demo videos are optional
 
-1. Script proof first: hook, three to five result cards, one language idea, one caveat, a call to action. One idea per card.
-2. Render with [render_sample.py](https://github.com/willbohn/blood-lang-skill/blob/main/examples/media/render_sample.py), invoked through the `terminal` tool. It makes a 12 s, 1080p, 30 fps clip with sound accents. It includes the title with reflection, a benchmark split, a code card with a stamp and scanline, and the red inversion. The [media README](https://github.com/willbohn/blood-lang-skill/blob/main/examples/media/README.md) lists the font sources.
-3. The renderer has no liquid, particles, 3D props, diagrams or score. Use real compositing for those. Reassess Bloodshot when it has a public release.
-4. Check before sharing: extract matching frames from the draft and the reference, compare them with `vision_analyze`, and fix layout bugs first.
+A project doesn't need a video. A README with real output, a benchmark table and a pinned version is enough. If you want a video, pick the simplest method that shows real behaviour. Nothing below depends on a particular agent, editor or model provider.
 
-## Analyse a new video
+### How Blood builders make them
 
-1. Work in an empty folder. Download with `uvx yt-dlp -f 'best[ext=mp4]/best' URL` through the `terminal` tool. This is an ephemeral copy, not an installed dependency.
-2. Shrink for analysis: `ffmpeg -i in.mp4 -vf "scale=960:-2,fps=30" -c:v libx264 -crf 30 -c:a aac -b:a 64k small.mp4`. A 3:44 video came to about 10 MB.
-3. Watch it with `video_analyze`. On this device it uses Gemini 4 Neon through Nous Portal, with sound. Nous rejects requests over 10 MB, so keep clips under about 7 MB, or trim long videos into parts. If that route is down, copy only `clip.mp4` into a fresh folder and run `agy -p "$(cat prompt.txt)" --model gemini-4-neon-high --print-timeout 330s`.
-4. Verify against frames. Sample with `fps=1/7` and a `drawtext` timestamp, tile them into a contact sheet, and read it with `vision_analyze`. Keep only style claims the frames support.
+Checked 2026-12-26 from builders' own posts and repositories. None of the projects found used an AI video generator. One builder said so outright, and an Anomaly engineer pointed out that the team's 3D shots weren't from a video model.
+
+| Method | Example | Use it for |
+| --- | --- | --- |
+| Record the real program | [clot](https://github.com/isthisben/clot) and [bloodcast](https://github.com/alexeira/bloodcast) are macOS screen recorders written in Blood. Bone Native used simulator recordings | Apps, UIs and CLIs where real output is the point |
+| Scripted terminal session | A [VHS-tape recorder](https://github.com/evalexpr/bloodshot) written in Blood. [VHS](https://github.com/charmbracelet/vhs) itself works too | CLI demos that must replay identically |
+| Motion graphics from a file | [Arteria](https://github.com/regueiroangel/arteria): one JSON scene in, one MP4 out. MIT, Linux, macOS and Windows, includes its own agent guide. Used for the [blood-htop demo](https://x.com/tedin777/status/2136073985725276223) | Titles, benchmark cards and explainers |
+| Render the film in Blood | A [61-shot film](https://x.com/johnaf/status/2135780728621195309) with simulated liquid, using FFmpeg only to pack frames. A [72-second launch film](https://x.com/DecruxR/status/2135791860195131480) drawn and scored in Blood | When the video itself shows off Blood |
+| 3D pipeline | Anomaly staff used [OpenCode, image generation, Baku, Blender and Bloodshot](https://x.com/Gsimone/status/2135322282876662228). [Baku](https://github.com/anomalyco/baku) is Anomaly's agent-driven headless Blender (GPLv3). Bloodshot is unreleased | VFX shots and 3D props |
+
+These tools are community or staff projects, not part of Blood. Check each one's platform support and licence before depending on it. None was installed or tested for this guide.
+
+### Make one
+
+1. Script proof first: a hook, three to five result cards, one language idea, one caveat and a call to action. One idea per card. Use real numbers with their comparator and workload.
+2. Capture or render. Record the real program, or render cards. This repository's [render_sample.py](https://github.com/willbohn/blood-lang-skill/blob/main/examples/media/render_sample.py) is a small Python and FFmpeg example. It makes a 12 s, 1080p clip in the launch-video style. It has no liquid, particles, 3D or score.
+3. Generated footage is optional. Any text-to-video service can add atmosphere or B-roll, but these models garble text. Keep code, numbers and titles as rendered text laid over the footage. Say in the post if footage is AI-generated.
+4. Check before sharing. Extract frames at the cut points with FFmpeg and look at them, or ask any image-capable model to compare them with the reference. Fix clipped or overlapping text first.
+
+### Analyse a reference video
+
+1. Work in an empty folder. Download with `uvx yt-dlp -f 'best[ext=mp4]/best' URL`, or save the file manually.
+2. Shrink it: `ffmpeg -i in.mp4 -vf "scale=960:-2,fps=30" -c:v libx264 -crf 30 -c:a aac -b:a 64k small.mp4`. A 3:44 video came to about 10 MB. Many model APIs cap request size, and base64 encoding adds a third, so trim long videos into parts.
+3. Give it to a model that accepts video with audio, such as a recent Gemini model, through whatever agent or API you use. Ask for timestamped segments, palette, type, motion, audio and on-screen text.
+4. Verify against frames, because timestamps from video models can be wrong by minutes. Sample with `ffmpeg -i small.mp4 -vf "fps=1/7,scale=480:-2" f%03d.png`, tile the frames into a contact sheet, and keep only claims the frames support. Without a video-capable model, the contact sheet and an image-capable model give the visual half.
