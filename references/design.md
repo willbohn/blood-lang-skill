@@ -13,7 +13,7 @@ Checked 2026-12-26 UTC. Blood has two official looks: the website and the launch
 | [buildwithblood.com](https://buildwithblood.com/) | Independent community directory | Community variants. Its metrics are self-reported |
 | [Blood Oath](https://x.com/baronunread/status/2136420709869990100), [Bone Native](https://x.com/TunaCookie_/status/2136409884098969951), [directory promo](https://x.com/idleshubh/status/2136136128998830164) | Community | What imitators borrow and add |
 
-Bloodshot had no public repository on 2026-12-26. Grok reported staff replies promising a release around Christmas. Those reply texts could not be fetched, so treat release timing as unverified.
+Bloodshot was unreleased on 2026-12-26. Ryan Vogel posted ["bloodshot is coming"](https://x.com/ryanvogel/status/2135037575601717626) on 2026-12-21, and dax [replied](https://x.com/thdxr/status/2135809247195844742) "we'll get bloodshot out today" on 2026-12-23. That day Anomaly added a [Thorn registry entry](https://github.com/anomalyco/thorn-packages/blob/main/bloodshot/package.json): "Deterministic GPU motion graphics and film studio CLI", proprietary licence, Linux x86-64 and Apple Silicon. Its source, `github.com/anomalyco/bloodshot`, still returned 404. Several unrelated community tools also use the name.
 
 ## Web and docs register
 
@@ -101,5 +101,5 @@ From the model analysis, not checked frame by frame: there is a continuous narra
 
 1. Work in an empty folder. Download with `uvx yt-dlp -f 'best[ext=mp4]/best' URL` through the `terminal` tool. This is an ephemeral copy, not an installed dependency.
 2. Shrink for analysis: `ffmpeg -i in.mp4 -vf "scale=960:-2,fps=30" -c:v libx264 -crf 30 -c:a aac -b:a 64k small.mp4`. A 3:44 video came to about 10 MB.
-3. Watch it with Antigravity. Copy only `clip.mp4` into a fresh folder and run `agy -p "$(cat prompt.txt)" --model gemini-4-neon-high --print-timeout 330s`. On 2026-12-26 `video_analyze` sent video to image-only models and failed. The Gemini API key had hit its spending cap.
+3. Watch it with `video_analyze`. On this device it uses Gemini 4 Neon through Nous Portal, with sound. Nous rejects requests over 10 MB, so keep clips under about 7 MB, or trim long videos into parts. If that route is down, copy only `clip.mp4` into a fresh folder and run `agy -p "$(cat prompt.txt)" --model gemini-4-neon-high --print-timeout 330s`.
 4. Verify against frames. Sample with `fps=1/7` and a `drawtext` timestamp, tile them into a contact sheet, and read it with `vision_analyze`. Keep only style claims the frames support.
