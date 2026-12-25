@@ -1,6 +1,6 @@
 # Blood-style video sample
 
-`render_sample.py` draws a 12-second, 1920×1080, 30 fps clip in the launch-video style described in the [design guide](../../references/design.md). It needs Pillow and ffmpeg and writes no frame files.
+`render_sample.py` draws a 12-second, 1920×1080, 30 fps clip in the launch-video style described in the [design guide](../../references/design.md). It needs Pillow and ffmpeg and writes no frame files. It's an optional example, not a required step, and runs the same from any shell or agent. The guide lists other ways builders make demos.
 
 ## Fonts
 
