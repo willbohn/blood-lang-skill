@@ -4,6 +4,7 @@
 
 ### Added
 
+- [Design guide](references/design.md) for Blood's website and launch-video styles, with a frame-verified timeline, community variants and a video analysis procedure. [A sample renderer](examples/media/) makes a 12-second clip in the video style.
 - Check the installable guide on pull requests and main. Quote the hello output without triggering the local command marker guard.
 
 - [Language guide](references/language.md) and [ten replayable repairs](examples/language/) for Blood 0.0.22. The replay checks both possible view owners, four runtime month inputs and separate diagnostics for missing `needs` and `fails` declarations.
