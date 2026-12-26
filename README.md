@@ -12,7 +12,7 @@ See the [development roadmap](ROADMAP.md) for the next task and acceptance crite
 
 ## Updating the guide
 
-Review upstream releases weekly during pre-alpha and revisit affected sections after breaking changes. This is a suggested cadence, not a scheduled job. Record the source revision or date, distinguish published claims from local results, and include the command and result for any tested example.
+Review upstream releases weekly during pre-alpha and revisit affected sections after breaking changes. Compare findings with the tested baseline, not just the previous announcement. Record the source revision or date, distinguish published claims from local results, and include the command and result for any tested example. See the [optional media track](ROADMAP.md#optional-media-track) and [porting assessment](PORTING.md).
 
 Use a pull request to update [SKILL.md](SKILL.md), affected references and the [changelog](CHANGELOG.md). GitHub Actions checks the installable guide, local links and reference index. It does not prove language behavior or replace the roadmap reviews.
 

@@ -1,6 +1,6 @@
 # Blood skill roadmap
 
-**Goal:** A fresh Hermes session can build, debug and maintain a small Blood application from the guide, and can distinguish verified behavior from upstream claims. Version numbers below are skill targets, not Blood releases.
+**Goal:** A developer or agent starting from the installed guide can build, debug and maintain a small Blood application. Milestones are skill targets, not compiler releases. Start at 0.3.1. [Optional media](#optional-media-track) and [porting](#optional-porting-trial) never block core work or a release.
 
 ## 0.2 · Establish the source baseline
 
@@ -12,30 +12,64 @@
 - [x] Document supported installation, project manifests, dependencies, formatting, build, run and test in [the toolchain guide](references/toolchain.md). In an isolated workspace, reproduce a minimal package from [examples/hello/](examples/hello/) with a pinned toolchain. [Passing run, deliberate compile failure and repair](references/toolchain.md#results).
 - [x] Add a [language guide](references/language.md) with [runnable pairs](examples/language/README.md) for syntax, generics, matching, refinements, ownership, views and typed errors. Show why moving a borrowed owner fails and when a runtime check is needed. [Check the diagnostic and location](references/language.md#replay-results), not just any failure.
 
+## 0.3.1 · Check the compiler upgrade before testing the guide
+
+- [ ] Keep 0.0.22 as the recorded baseline. Replay hello and the ten repairs in separate clean copies on 0.0.22 and [0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23). Pin each archive and store separately. Capture versions, native output, diagnostic names and positions, and fresh execution counts. Explain differences before changing the supported version.
+- [ ] Check [the migration notes](https://github.com/anomalyco/blood/releases/download/v0.0.23/UPGRADE.md) before replay. Isolate the user cache as well as the checkout. Update the candidate manifest pin only in its copy. Check scripts that assume a repository-local store or parse uncaught errors.
+- [ ] Reproduce [the pair-loop case](https://github.com/anomalyco/blood/pull/4872) with an outer index carried across rounds as the bound grows. Compare each round’s ordered pairs against explicit expectations in native development and release builds. Include empty and singleton inputs. A matching final count is insufficient.
+- [ ] For [conditional mutation](https://github.com/anomalyco/blood/pull/4709), record both versions’ behavior for `if` and `match` arguments. Expect `invalid_inout_argument` on 0.0.23. Move the call inside each branch and assert only the chosen vector changes. Record the selected pin and rollback in `tests/upgrade.md`.
+
 ## 0.4 · Independent verification and skill hardening
 
-- [ ] After 0.3, give at least two different model families the same unseen programming and debugging tasks in separate fresh sessions. Provide only the task, the installed skill and the pinned Blood toolchain. Withhold worked solutions and other reviewers’ answers.
+- [ ] Freeze the guide commit, compiler digest, container image, equal budgets, scoring and environment invalidation rules. Use three unseen tasks covering package construction, diagnosis and behavioral repair. Give at least two independent model families three fresh trials per task with the installed guide and matching toolchain-only controls. Record serving model and provider. No web, shared memory, worked solutions or hints.
+- [ ] Grade outcomes only on clean rebuilds with hidden tests, blind to model identity. Check that a correct control passes and a deliberately broken one fails for the intended reason. Require all three guided trials per model and task to pass. Report controls separately. For a predefined environment failure, retain logs and repeat the entire affected cell. After a guide edit, use new equivalent tasks and rerun all cells. A targeted retest alone does not count.
 - [ ] Record the actual models, prompts, expected and observed results in `tests/independent-review.md`. Identify missing steps, misleading explanations and invented APIs. Resolve disagreements by running minimal cases against the pinned compiler and checking the matching upstream sources, not by voting.
 - [ ] Correct each confirmed gap, add a regression test and rerun the failed task in a fresh session without hints. Link the before-and-after evidence here.
 
 ## 0.5 · Build and test an application
 
-- [ ] Build a small JSON note CLI under `examples/notes/`. Trace standard library calls and generated serialization in `references/applications.md`. Test valid input, malformed input and failed atomic replacement with a fixed clock and simulated storage. Confirm original data survives.
+- [ ] Build a standard-library-only JSON notes CLI in `examples/notes/` with `load`, `add`, `list` and `save`. Trace `@derive(std.Json)`, the schema version and `Fs` in `references/applications.md`. Test valid and malformed input. With a fixed clock and simulated storage, verify failed atomic replacement preserves the original bytes.
 - [ ] In `references/verification.md`, reproduce a failing property with a saved seed and a model counterexample, then verify the repairs. Test `all`, `race` and `race_ok` with controlled completion order, early errors and cleanup. Avoid timing-only assertions.
+
+## 0.6 · Maintain the notes CLI without losing data
+
+- [ ] Add one optional or defaulted field to the JSON format. Read a v1 fixture, write v2 and reopen it. Keep all old values. Reject unsupported future schemas before writing. Do not promise that an older writer preserves unknown fields.
+- [ ] Inject an error during migration. Verify the old file byte for byte, reopen it with the old reader and retry once without duplicate notes. Extract storage into a workspace member and replay the original CLI contract unchanged.
 
 ## 0.7 · Explain performance and portability
 
 - [ ] Trace an example through compiler sources in `references/compiler.md`. Compare body and signature edits, recording which checks and tests rerun where observable. Compare scalar and SIMD byte searches at lengths 0, 31, 32 and 33 before timing either. Record hardware, flags and workload.
 - [ ] Build a minimal UI interaction and a browser WebAssembly example. In `references/targets.md`, separate build success from observed behavior on each tested target. Document unsupported hosts explicitly.
 
+## 0.8 · Keep guidance current
+
+- [ ] Repeat the upgrade and rollback exercise for new releases. Classify each finding as released, development-only, community-reported or locally reproduced. Recheck CLI differences, including the missing file row and encoding diagnostic, before changing recommendations.
+- [ ] Check that setup, debugging, storage and CLI questions reach the right reference in a fresh session. Do not change pins from a weekly digest alone.
+
+## 0.9 · Rehearse a clean installation
+
+- [ ] From a clean checkout, replay the core examples offline with the pinned archive. Publish tested hosts, known limits and rollback steps. Verify the complete reference index, installed bytes and access from a clean session without the development checkout. Freeze the candidate before acceptance.
+
 ## 1.0 · Validate the installed skill
 
-- [ ] Keep `SKILL.md` short and index every reference for on-demand loading. Follow the [update process](README.md#updating-the-guide). Verify all installed files against merged sources and open each reference through `skill_view`.
+- [ ] Follow the [update process](README.md#updating-the-guide). Use the frozen installation and the same independent grading rules as 0.4. Test maintenance by migrating an old fixture without losing data, in addition to the five tasks below.
 - [ ] From a clean checkout in a fresh session, use the installed guide to build a new CLI, repair a borrow error, handle a failed write, choose the correct race policy and assess a CLI migration. Save prompts, expected outcomes and actual results in `tests/acceptance.md`. Require all to pass without invented APIs or manual corrections.
-- [ ] Before tagging 1.0, repeat the independent review from 0.4 across the full acceptance suite above. Record each model’s results in `tests/acceptance.md`. Fix gaps and rerun failed cases in fresh sessions until every model passes every case.
+- [ ] Record every result in `tests/acceptance.md`. Hold the tag on any valid guided failure. After fixes, freeze a new candidate and repeat the full suite on fresh tasks.
+
+## Optional media track
+
+Run independently of 0.3.1 through 1.0. A README with real output is sufficient. No required editor, agent, generator, account or paid service.
+
+- [ ] **M1. Verify the tools.** In a disposable workspace verify the [Bloodshot 0.1.1 release](https://github.com/anomalyco/bloodshot/releases/tag/v0.1.1) for the host. Follow the [tagged first film](https://github.com/anomalyco/bloodshot/blob/v0.1.1/skills/bloodshot/references/first-film.md). Record the CLI versus source build requirements and inspect Copper Relay frames 89, 90 and 91 around contact.
+- [ ] **M2. Render one original demo.** Use the [existing sample](examples/media/) as a comparison. Show a real program result, readable code and a caveat. Capture or render without implying endorsement. Record tool versions, source rights, frame size, duration and audio sync.
+- [ ] **M3. Make it reusable.** Publish editable scene inputs and a short replay recipe. Check legibility at phone size, match displayed numbers to their source and give a still-image or terminal alternative. Keep generated binaries out of the installed guide.
+
+## Optional porting trial
+
+- [ ] Follow the [Blood Anything evaluation](PORTING.md) only with a supported version pair. Require a working control and a detected boundary error before recommending a native port. No third-party tool or worked example enters blind evaluation.
 
 ## Working rules
 
-B and toolchain work can proceed independently after A. Application and target tests require a working compiler. If blocked, record the missing prerequisite and leave the item open. Never infer test results from documentation.
+Application and target tests require a working compiler. If blocked, record the missing prerequisite and leave the item open. Never infer test results from documentation.
 
 For each change, cite a revision or access date, label evidence as documented, source-inspected or executed, and record reproducible commands, environment and expected versus actual outcomes for executed cases. Link the evidence beside each completed checkbox. Review releases weekly during pre-alpha and rerun affected cases after breaking changes. Follow the [sync rules](README.md#updating-the-guide) and preserve local edits.
