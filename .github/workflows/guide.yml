@@ -1,5 +1,7 @@
 name: Blood guide
 on:
+  schedule:
+    - cron: '17 */6 * * *'
   pull_request:
     branches: [main]
   push:
@@ -17,3 +19,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - run: ruby ci/guide.rb
+      - name: Check latest published Blood release
+        shell: bash
+        run: |
+          curl -qfsS --retry 2 --max-time 20 https://api.github.com/repos/anomalyco/blood/releases/latest | ruby ci/release.rb

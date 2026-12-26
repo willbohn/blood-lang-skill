@@ -23,7 +23,7 @@ Use the [toolchain guide](references/toolchain.md) to build a pinned package and
 
 ## Prerequisites
 
-Reading the public examples needs no toolchain. Blood publishes compiler releases. Before running code, check the host requirements and record the compiler version. The separate `blood-tools` suite includes a switcher for shell aliases and PATH shims. Leave those off when comparing binaries.
+Use the [latest published Blood release](https://github.com/anomalyco/blood/releases/latest). This guide was tested with Blood 0.0.23. Before giving version-specific advice, check the latest tag, its `UPGRADE.md` and matching guide. If the tag has changed, verify affected examples on that release first. If offline, state the tested version without claiming it is current. Check host requirements and run `blood --version` inside the package. Leave `blood-tools` aliases and PATH shims off when comparing binaries.
 
 ## How to Run
 
@@ -43,7 +43,7 @@ Open `references/toolchain.md` for installation, manifests and the build replay.
 
 ## Procedure
 
-1. **Identify the contract.** For `fn longer(x: str, y: str) -> view str`, trace both possible owners. Moving either before the last read through the view or an alias gives `live_view`. Reading an owner after transfer gives `use_after_move`. For a `Month` restricted to 1–12, `quarter(13)` gives `contract_violation_static` on 0.0.22. For runtime input, match `Month.check(n)` and pass only the `.Some(m)` payload to `quarter`.
+1. **Identify the contract.** For `fn longer(x: str, y: str) -> view str`, trace both possible owners. Moving either before the last read through the view or an alias gives `live_view`. Reading an owner after transfer gives `use_after_move`. To mutate a selected vector, put the call in each branch rather than passing `mut if` or `mut match`. For a `Month` restricted to 1–12, `quarter(13)` gives `contract_violation_static`. For runtime input, match `Month.check(n)` and pass only the `.Some(m)` payload to `quarter`.
 2. **Separate dependencies from failures.** In `save_note`, `needs { std.sys.Fs, std.sys.Clock }` specifies services; `fails { std.sys.IoError }` identifies errors. `std.sys.Fs.write_atomic(path, body)?` propagates failure. Use `provide` to change implementations without changing the function. Pair `std.sys.MemFs` with `std.sys.Clock.Fixed` to check a zero timestamp without disk access.
 3. **Choose a test that can expose the defect.**
    - Atomicity: provide `std.sim.SimDisk`, `std.sys.SimFs` and `std.sys.Clock.Fixed`. Write the original, then set `std.sim.Disk.faults(.{ eio_at: 2, space: 0 })` as in the demo. This injects an I/O error, not a full disk. Zero disables the space limit. Use `try` on the replacement and assert both `.Err` and unchanged contents.
@@ -67,6 +67,6 @@ Open `references/toolchain.md` for installation, manifests and the build replay.
 
 ## Verification
 
-On 0.0.22, check the `blood test` counts. A cached pass can show `executed=0`. Use `BLOOD_NO_VERDICT_CACHE=1 blood test` to require a fresh run. `blood lint` checks style but `blood fmt` is not implemented.
+Run `blood test` while editing. Tests can miss an untested `main`. Finish with `blood check`, `blood lint` and, for executables, `blood build` and a native run. A cached pass can show `executed=0`. Use `BLOOD_NO_VERDICT_CACHE=1 blood test` to require a fresh run. `blood fmt` is not implemented.
 
 Proposed check, not a recorded run: force the same early error and later success under both policies. Expect the error with `race` and the success with `race_ok`. Check cleanup before return. The site uses different scenarios, so switching tabs alone cannot verify this comparison.

@@ -1,6 +1,6 @@
 # Blood 0.0.22 to 0.0.23
 
-**Selected pin: `toolchain: "0.0.23"` for new work on this host.** Both releases passed the existing exercises, but 0.0.22 emitted extra pairs and silently lost vector writes. Keep the checked-in [manifest](../examples/hello/package.blood) at 0.0.22 to reproduce the historical results. Only the scratch candidate changes that pin.
+**Historical comparison.** Both releases passed the existing exercises, but 0.0.22 emitted extra pairs and silently lost vector writes. We selected 0.0.23. The [manifest](../examples/hello/package.blood) now tracks the latest release. Only scratch copies use the old pin.
 
 ## Migration and isolation
 
@@ -38,7 +38,7 @@ Each broken language check exited 1 with empty stdout and one refusal. Both rele
 | Remove `fails` | `unhandled_failure` | 58:16 |
 | Remove `needs` | `service_wiring` | 59:5 |
 
-The first candidate replay stopped at 6:39. The generic message “no impl of the required trait for `T`” now names `std.Eq`. Only the candidate's scratch matcher changes that expected detail. The literal refusal also explains that 13 exceeds 12. The wrong diagnostic, column and primary file controls still failed to match, as required.
+The first candidate replay stopped at 6:39. The generic message “no impl of the required trait for `T`” now names `std.Eq`. The active replay expects the new wording. Only the historical 0.0.22 scratch matcher restores the old detail. The literal refusal also explains that 13 exceeds 12. The wrong diagnostic, column and primary file controls still failed to match, as required.
 
 ## Growing pair loops
 
@@ -108,9 +108,7 @@ for v in 0.0.22 0.0.23 0.0.22; do
         mkdir -p "$work"/{home,cache,hello}
         pkg=$work/hello
         cp "$root/examples/hello/package.blood" "$pkg/"
-        if [[ $v == 0.0.23 ]]; then
-            sed -i 's/toolchain: "0\.0\.22"/toolchain: "0.0.23"/' "$pkg/package.blood"
-        fi
+        sed -i "s/toolchain: \"[0-9.]*\"/toolchain: \"$v\"/" "$pkg/package.blood"
         grep -Fxq "    toolchain: \"$v\"" "$pkg/package.blood"
         if [[ $task != regressions ]]; then
             cp "$root/examples/$task/main.blood" "$pkg/main.blood"
@@ -118,8 +116,8 @@ for v in 0.0.22 0.0.23 0.0.22; do
             sed -n '/ pkg lock --offline$/,/^REPLAY$/p' "$root/examples/$task/README.md" >"$work/block"
             grep -Fxq 'REPLAY' "$work/block"
             sed '/^REPLAY$/d' "$work/block" >"$work/replay"
-            if [[ $task == language && $v == 0.0.23 ]]; then
-                sed -i "s/required trait for /no impl of \`std.Eq\` for /" "$work/replay"
+            if [[ $task == language && $v == 0.0.22 ]]; then
+                sed -i "s/no impl of \`std\.Eq\` for /required trait for /" "$work/replay"
             fi
         else
             cp "$root"/tests/upgrade/*.blood "$work/"

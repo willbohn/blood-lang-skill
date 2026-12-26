@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- The active examples and guide now target the [latest published Blood release](https://github.com/anomalyco/blood/releases/latest), verified on 0.0.23. CI checks the pin and Linux archive digest every six hours and on pull requests and pushes to `main`. Older releases remain available for comparison and rollback.
+
 ### Added
 
 - [Compiler upgrade and rollback replay](tests/upgrade.md) for Blood 0.0.22 and 0.0.23. The native tests catch extra pairs and lost vector writes on 0.0.22 that the ten language repairs missed.
