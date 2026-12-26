@@ -8,12 +8,12 @@ Each `pair` applies one GNU sed edit to the original, checks the diagnostic, the
 (
 set -euo pipefail
 root=$PWD
-archive=${scratch:?Set scratch to the absolute hello scratch path}/blood-0.0.22-linux-x86_64.tar.gz
+archive=${scratch:?Set scratch to the absolute hello scratch path}/blood-0.0.23-linux-x86_64.tar.gz
 tmp=$(mktemp -d)
 printf 'Language scratch: %s\n' "$tmp"
 cd "$tmp"
-printf '%s  %s\n' f2189452575967f00d754e8a9c67dc6a915f9d8e8110b65514dcf52547e20b7b "$archive" | sha256sum -c -
-mkdir compiler work work/home work/hello
+printf '%s  %s\n' 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a "$archive" | sha256sum -c -
+mkdir compiler work work/home work/cache work/hello
 tar -xzf "$archive" -C compiler blood blood-dev std-store
 cp "$root"/examples/hello/package.blood work/hello/
 cp "$root"/examples/language/main.blood work/hello/original
@@ -22,11 +22,11 @@ bwrap --unshare-all --die-with-parent --clearenv \
   --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib /lib64 \
   --dev /dev --proc /proc --tmpfs /tmp --ro-bind "$PWD/compiler" /compiler \
   --bind "$PWD/work" /work --setenv HOME /work/home --setenv PATH /usr/bin \
-  --setenv LC_ALL C --setenv BLOOD_OFFLINE 1 --setenv BLOOD_NO_VERDICT_CACHE 1 \
+  --setenv BLOOD_CACHE_DIR /work/cache --setenv LC_ALL C --setenv BLOOD_OFFLINE 1 --setenv BLOOD_NO_VERDICT_CACHE 1 \
   --chdir /work/hello /bin/bash -euo pipefail <<'REPLAY'
 b=/compiler/blood
 "$b" --version | tee version
-grep -Fxq 'blood 0.0.22 (#22a8a91f, store vintage #97d9c993)' version
+grep -Fxq 'blood 0.0.23 (#304e45c1, store vintage #ce5d0f30)' version
 cp original main.blood
 "$b" pkg lock --offline
 
@@ -86,7 +86,7 @@ test "$rc" = 1
 printf 'Controls: rejected the wrong diagnostic, column and primary file\n'
 
 pair '4s/n: u8/n u8/' syntax_error 4:21 'expected `:`'
-pair '6s/: Eq//' trait_impl 6:39 'required trait for `T`'
+pair '6s/: Eq//' trait_impl 6:39 'no impl of `std.Eq` for `T`'
 pair '11d' non_exhaustive_match 9:5 'no arm matches `None`'
 pair '19s/12/13/' contract_violation_static 19:36 hello.december
 pair '25i\    let _ = quarter(n)' type_mismatch 25:21 'cannot prove this value is in 1..=12'
