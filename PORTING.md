@@ -19,7 +19,18 @@ On Linux with Node 26.15.1, installed npm 0.1.3 in scratch with lifecycle script
 | TypeScript equivalent with number, boolean and number return | `automatic` | A draft is possible, not verified. |
 | Zero-argument JavaScript clock function | `outside_contract` | Unsupported parameters. This does not establish that the planner detects time dependence. |
 
-The shipping rule returns zero for members or at least 5000 cents, otherwise 795. No native conversion, compilation, speed or equivalence claim was tested. Upstream case counts are not local evidence.
+The shipping rule returns zero for members or subtotals of at least 5000 cents, otherwise 795. The planner run did not compile or compare a native port.
+
+## Native trial
+
+**Executed 2026-12-26 UTC.** The [GitHub preview](https://github.com/vincentkoc/blood-anything/releases/tag/v0.1.4) accepted Blood 0.0.22 on PATH. Its offline `doctor --language javascript --build` passed one native smoke test and two native calls. The [replay](examples/porting/README.md) compared hand-written Blood ports against trusted JavaScript inputs on Arch Linux x86-64. No converter skill or compiler was installed into the project.
+
+| Fixture | Known-good gate | Deliberate error | Repaired gate |
+| --- | --- | --- | --- |
+| Shipping at 4999, 5000 and 5001 cents, with and without membership | 106/106 | Strict `>` built and ran. At `[5000,false]`, JavaScript returned 0 and Blood returned 795. All other recorded calls matched. | 106/106 |
+| Independent locker fee with four-hour rounding and exact tier names | 112/112 | Rounding down built and ran. The first mismatch was `[1,"standard"]`, expected 180, observed 0. | 112/112 |
+
+Keep the verifier optional. It caught both planted errors in this sample. The trial did not test automatic translation, other source languages, WebAssembly, application behavior or performance, and does not establish equivalence. No callers changed.
 
 ## Before adoption
 
