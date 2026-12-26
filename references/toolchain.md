@@ -1,5 +1,7 @@
 # Build and repair a Blood package
 
+**New work on Linux x86-64:** pin `toolchain: "0.0.23"`. The [upgrade replay](https://github.com/willbohn/blood-lang-skill/blob/main/tests/upgrade.md) reproduced extra loop iterations and lost vector writes on 0.0.22. Both cases behaved correctly on 0.0.23. Its [migration notes](https://github.com/anomalyco/blood/releases/download/v0.0.23/UPGRADE.md) raise the minimum checkout pin to 0.0.23. Change the pin in a copy. Isolate `BLOOD_CACHE_DIR` as well as `HOME`. The workspace store now lives under the user cache. Uncaught `main` failures print the type name without the payload.
+
 Use [Blood v0.0.22](https://github.com/anomalyco/blood/releases/tag/v0.0.22) for this exercise. Its release notes identify build commit `0d07ddcf89721ce27cff19f8a346029fc0f28937`. This is a pre-alpha compiler, not the development revision in the [source baseline](sources.md).
 
 ## Choose an installation

@@ -16,6 +16,10 @@ A `view str` borrows storage. Trace every possible origin through the return exp
 
 **Executed separately.** In `measure`, insert `let alias = chosen` after line 48 and read `alias.len()` instead of `chosen.len()`. Moving `left` immediately before that read gave `live_view` at 50:23 (`blood check`, exit 1). Restoring the read before the move passed check and all three fresh tests.
 
+## Mutate the selected vector
+
+**Executed.** `fill(mut if left { a } else { b })` passed `blood check` on 0.0.22 but left both vectors unchanged. A `match` argument did the same. On 0.0.23 both gave `invalid_inout_argument`. Put the call in each branch, as in `if left { fill(mut a) } else { fill(mut b) }`. The [native checks](https://github.com/willbohn/blood-lang-skill/blob/main/tests/upgrade.md#conditional-mutation) verified both choices on both releases. Binding a copy to a local does not update the original.
+
 ## Check input before calling the refined function
 
 **Source-inspected.** The [month example](https://github.com/anomalyco/blood/blob/0d07ddcf89721ce27cff19f8a346029fc0f28937/site/Refinements.blood#L3-L24) accepts only 1 through 12. The compiler can reject `quarter(13)` without running it. For an unknown byte, use `Month.check(n)` and call `quarter(m)` only in `.Some(m)`. Invalid input then yields `.None` instead of relying on a [potential trap](https://github.com/anomalyco/blood/blob/0d07ddcf89721ce27cff19f8a346029fc0f28937/docs/guide/language.md#L20).
