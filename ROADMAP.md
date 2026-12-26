@@ -1,6 +1,6 @@
 # Blood skill roadmap
 
-**Goal:** A developer or agent starting from the installed guide can build, debug and maintain a small Blood application. Milestones are skill targets, not compiler releases. Start at 0.3.1. [Optional media](#optional-media-track) and [porting](#optional-porting-trial) never block core work or a release.
+**Goal:** A developer or agent starting from the installed guide can build, debug and maintain a small Blood application. Milestones are skill targets, not compiler releases. Start at the first unchecked core item. [Optional media](#optional-media-track) and [porting](#optional-porting-trial) never block core work or a release.
 
 ## 0.2 · Establish the source baseline
 
@@ -14,10 +14,10 @@
 
 ## 0.3.1 · Check the compiler upgrade before testing the guide
 
-- [ ] Keep 0.0.22 as the recorded baseline. Replay hello and the ten repairs in separate clean copies on 0.0.22 and [0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23). Pin each archive and store separately. Capture versions, native output, diagnostic names and positions, and fresh execution counts. Explain differences before changing the supported version.
-- [ ] Check [the migration notes](https://github.com/anomalyco/blood/releases/download/v0.0.23/UPGRADE.md) before replay. Isolate the user cache as well as the checkout. Update the candidate manifest pin only in its copy. Check scripts that assume a repository-local store or parse uncaught errors.
-- [ ] Reproduce [the pair-loop case](https://github.com/anomalyco/blood/pull/4872) with an outer index carried across rounds as the bound grows. Compare each round’s ordered pairs against explicit expectations in native development and release builds. Include empty and singleton inputs. A matching final count is insufficient.
-- [ ] For [conditional mutation](https://github.com/anomalyco/blood/pull/4709), record both versions’ behavior for `if` and `match` arguments. Expect `invalid_inout_argument` on 0.0.23. Move the call inside each branch and assert only the chosen vector changes. Record the selected pin and rollback in `tests/upgrade.md`.
+- [x] [Replay hello and all ten repairs](tests/upgrade.md#hello-and-ten-repairs) on 0.0.22 and 0.0.23. Compare native output, diagnostic names and positions, and fresh execution counts. Preserve the historical pin.
+- [x] [Check the migration notes and isolate each archive, manifest, store and user cache](tests/upgrade.md#migration-and-isolation). Check scripts for repository-local stores and uncaught error payloads.
+- [x] [Compare ordered pairs per round](tests/upgrade.md#growing-pair-loops) in native development and release builds. Carry the outer index across growing bounds, including empty and singleton inputs.
+- [x] [Check conditional `mut` arguments](tests/upgrade.md#conditional-mutation) for `if` and `match`. Require `invalid_inout_argument` on 0.0.23 and verify that only the chosen vector changes after repair. [Select a pin and exercise rollback](tests/upgrade.md#rollback).
 
 ## 0.4 · Independent verification and skill hardening
 

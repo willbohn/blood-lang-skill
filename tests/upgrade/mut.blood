@@ -1,0 +1,18 @@
+// Check both original vectors, not a copy of the selected one.
+namespace hello
+
+priv fn fill(mut v: Vec<u64>) { v.push(7) }
+
+priv fn probe(left: bool) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let a: Vec<u64> = []
+    let b: Vec<u64> = []
+    if left { fill(mut a) } else { fill(mut b) }
+    if a.len() > 0 { assert a[0] == 7 }
+    if b.len() > 0 { assert b[0] == 7 }
+    std.sys.Stdio.write_out("${a.len()}:${b.len()}\n")?
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    probe(true)?
+    probe(false)?
+}
