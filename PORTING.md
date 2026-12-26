@@ -1,0 +1,30 @@
+# Blood Anything evaluation
+
+**Decision, 2026-12-26:** borrow the comparison method. Keep [Blood Anything](https://github.com/vincentkoc/blood-anything) optional. Do not install its skill, replace callers or make it a requirement for learning Blood.
+
+The independent project drafts selected functions from Python, JavaScript, TypeScript, Ruby, Go and Rust. Its [conversion rules](https://github.com/vincentkoc/blood-anything/blob/v0.1.4/docs/conversion.md) describe a subset, not whole-language equivalence. Its native comparison is not a WebAssembly test.
+
+## What shipped
+
+- npm `@vincentkoc/blood-anything@0.1.3` requires Node 24+. The [published revision](https://github.com/vincentkoc/blood-anything/blob/65f6bd9a4d32838d967d7bcecc0e0450b42da6c4/cli/toolchain/release.mjs) lists Blood 0.0.19 and 0.0.20.
+- The [GitHub 0.1.4 preview](https://github.com/vincentkoc/blood-anything/releases/tag/v0.1.4) adds 0.0.21 and 0.0.22 on PATH. Its [built-in installer](https://github.com/vincentkoc/blood-anything/blob/v0.1.4/cli/toolchain/release.mjs) still pins 0.0.19. Neither list includes 0.0.23. This is a support gap, not a measured compiler failure.
+
+## Planner test
+
+On Linux with Node 26.15.1, installed npm 0.1.3 in scratch with lifecycle scripts disabled. Ran `blood-anything plan .` against synthetic files mounted read-only in a network-isolated sandbox with an empty home. The command exited successfully.
+
+| Input | Result | Meaning |
+| --- | --- | --- |
+| JavaScript shipping rule, untyped subtotal and membership | `needs_types` | Supply a contract or cases. |
+| TypeScript equivalent with number, boolean and number return | `automatic` | A draft is possible, not verified. |
+| Zero-argument JavaScript clock function | `outside_contract` | Unsupported parameters. This does not establish that the planner detects time dependence. |
+
+The shipping rule returns zero for members or at least 5000 cents, otherwise 795. No native conversion, compilation, speed or equivalence claim was tested. Upstream case counts are not local evidence.
+
+## Before adoption
+
+Follow the [verifier guide](https://github.com/vincentkoc/blood-anything/blob/v0.1.4/docs/verifier.md) on trusted synthetic inputs in isolation. Execution modes run code without providing a sandbox. Keep recordings private.
+
+1. Pin a compatible pair and record the exact artifacts. Do not downgrade the project's compiler to suit a converter.
+2. Compare a known-good port at 4999, 5000 and 5001 cents for both membership states. Change `>=` to `>` and require a mismatch at 5000 for a nonmember: expected 0, observed 795. A build failure does not count.
+3. Run an independent fixture outside the public demo. Declare integer range, rounding, error and text semantics first. Save both results, shrink any mismatch and test the repair. Measure end-to-end cost including the bridge before considering a caller change. Keep a rollback path.

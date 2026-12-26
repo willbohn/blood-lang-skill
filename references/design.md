@@ -13,7 +13,7 @@ Checked 2026-12-26 UTC. Blood has two official looks: the website and the launch
 | [buildwithblood.com](https://buildwithblood.com/) | Independent community directory | Community variants. Its metrics are self-reported |
 | [Blood Oath](https://x.com/baronunread/status/2136420709869990100), [Bone Native](https://x.com/TunaCookie_/status/2136409884098969951), [directory promo](https://x.com/idleshubh/status/2136136128998830164) | Community | What imitators borrow and add |
 
-Bloodshot was unreleased on 2026-12-26. Ryan Vogel posted ["bloodshot is coming"](https://x.com/ryanvogel/status/2135037575601717626) on 2026-12-21, and dax [replied](https://x.com/thdxr/status/2135809247195844742) "we'll get bloodshot out today" on 2026-12-23. That day Anomaly added a [Thorn registry entry](https://github.com/anomalyco/thorn-packages/blob/main/bloodshot/package.json): "Deterministic GPU motion graphics and film studio CLI", proprietary licence, Linux x86-64 and Apple Silicon. Its source, `github.com/anomalyco/bloodshot`, still returned 404. Several unrelated community tools also use the name.
+[Bloodshot 0.1.1](https://github.com/anomalyco/bloodshot/releases/tag/v0.1.1) is public for Linux x86-64 and macOS arm64. The [tagged source](https://github.com/anomalyco/bloodshot/blob/v0.1.1/LICENSE) is MIT licensed. Its [README](https://github.com/anomalyco/bloodshot/blob/v0.1.1/README.md) targets Blood 0.0.23. The earlier Thorn listing is not the release license. No local render with Bloodshot has been verified here.
 
 ## Web and docs register
 
@@ -96,7 +96,7 @@ A project doesn't need a video. A README with real output, a benchmark table and
 
 ### How Blood builders make them
 
-Checked 2026-12-26 from builders' own posts and repositories. None of the projects found used an AI video generator. One builder said so outright, and an Anomaly engineer pointed out that the team's 3D shots weren't from a video model.
+These examples describe specific production methods, not every tool each creator used.
 
 | Method | Example | Use it for |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ Checked 2026-12-26 from builders' own posts and repositories. None of the projec
 | Scripted terminal session | A [VHS-tape recorder](https://github.com/evalexpr/bloodshot) written in Blood. [VHS](https://github.com/charmbracelet/vhs) itself works too | CLI demos that must replay identically |
 | Motion graphics from a file | [Arteria](https://github.com/regueiroangel/arteria): one JSON scene in, one MP4 out. MIT, Linux, macOS and Windows, includes its own agent guide. Used for the [blood-htop demo](https://x.com/tedin777/status/2136073985725276223) | Titles, benchmark cards and explainers |
 | Render the film in Blood | A [61-shot film](https://x.com/johnaf/status/2135780728621195309) with simulated liquid, using FFmpeg only to pack frames. A [72-second launch film](https://x.com/DecruxR/status/2135791860195131480) drawn and scored in Blood | When the video itself shows off Blood |
-| 3D pipeline | Anomaly staff used [OpenCode, image generation, Baku, Blender and Bloodshot](https://x.com/Gsimone/status/2135322282876662228). [Baku](https://github.com/anomalyco/baku) is Anomaly's agent-driven headless Blender (GPLv3). Bloodshot is unreleased | VFX shots and 3D props |
+| 3D pipeline | Anomaly staff used [OpenCode, image generation, Baku, Blender and Bloodshot](https://x.com/Gsimone/status/2135322282876662228). [Baku](https://github.com/anomalyco/baku) is Anomaly's agent-driven headless Blender (GPLv3). Bloodshot 0.1.1 is public | VFX shots and 3D props |
 
 These tools are community or staff projects, not part of Blood. Check each one's platform support and licence before depending on it. None was installed or tested for this guide.
 

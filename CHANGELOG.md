@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added compiler upgrade and maintenance checks, a separate optional Bloodshot track and a [Blood Anything planner evaluation](PORTING.md).
 - How Blood builders make demo videos: screen recorders, scripted terminal sessions, Arteria scenes, films rendered in Blood and Anomaly's 3D pipeline. Demo videos are optional, and the video steps no longer depend on a particular agent or model provider.
 - [Design guide](references/design.md) for Blood's website and launch-video styles, with a frame-verified timeline, community variants and a video analysis procedure. [A sample renderer](examples/media/) makes a 12-second clip in the video style.
 - Check the installable guide on pull requests and main. Quote the hello output without triggering the local command marker guard.
