@@ -4,10 +4,13 @@
 
 ### Changed
 
-- The active examples and guide now target the [latest published Blood release](https://github.com/anomalyco/blood/releases/latest), verified on 0.0.23. CI checks the pin and Linux archive digest every six hours and on pull requests and pushes to `main`. Older releases remain available for comparison and rollback.
+- The active examples and guide target the [latest published Blood release](https://github.com/anomalyco/blood/releases/latest), verified on 0.0.24. Older releases remain available for comparison and rollback.
+- Every six hours, CI checks for new stable Blood and Bloodshot releases and changed assets. Pull requests and pushes to `main` check the active guide, replay commands, and Linux archive digest offline.
+- Maintainers can now prepare a private update draft from a scheduled failure. Local checks run the compiler upgrade and rollback, then test the Bloodshot CLI, source build and frame separately. No check publishes or installs a release.
 
 ### Added
 
+- [Bloodshot 0.1.1 on Linux](references/bloodshot.md), with the declared Blood 0.0.23 pin and the changes needed to render on 0.0.24.
 - [Installation and first repair](README.md), the [MIT license](LICENSE), [contributor guide](CONTRIBUTING.md), [credits](CONTRIBUTORS.md), and [private security reporting instructions](SECURITY.md).
 - [Compiler upgrade and rollback replay](tests/upgrade.md) for Blood 0.0.22 and 0.0.23. The native tests catch extra pairs and lost vector writes on 0.0.22 that the ten language repairs missed.
 - Added compiler upgrade and maintenance checks, a separate optional Bloodshot track and a [Blood Anything planner evaluation](PORTING.md).

@@ -2,7 +2,7 @@
 
 `SKILL.md` and `references/` on `main` are the reference copies. Follow the [update process](README.md#updating-the-guide), [contribution and AI policy](CONTRIBUTING.md), and [security policy](SECURITY.md). Preserve local changes when reconciling the installed skill.
 
-From the repository root, run `ruby ci/guide.rb` and `git diff --cached --check` before committing. To compare with the default Hermes installation, run `cmp SKILL.md ~/.hermes/skills/software-development/blood-lang/SKILL.md` and `diff -qr references ~/.hermes/skills/software-development/blood-lang/references`. Exit status 0 means identical files, not validated Blood behavior.
+From the repository root, run the [offline checks](CONTRIBUTING.md#check-a-change) before committing. To compare with the default Hermes installation, run `cmp SKILL.md ~/.hermes/skills/software-development/blood-lang/SKILL.md` and `diff -qr references ~/.hermes/skills/software-development/blood-lang/references`. Exit status 0 means identical files, not validated Blood behavior.
 
 Run the [latest release check](README.md#updating-the-guide) before Blood work. If the pin is stale, update the examples and guidance against the new release first. Keep older versions only for historical evidence and explicit comparisons.
 

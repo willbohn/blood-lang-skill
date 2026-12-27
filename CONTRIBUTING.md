@@ -13,11 +13,14 @@ For an ordinary bug, include the guide revision, OS, tool versions, a minimal ex
 1. Start a branch from current `main`. Keep one purpose per pull request. Read [AGENTS.md](AGENTS.md) for repository conventions.
 2. Check the [latest Blood release](README.md#updating-the-guide). Cite the release or source revision. Label what you read separately from what you ran. Research is passive: don't contact upstream developers on this project's behalf.
 3. Update affected instructions and add user-visible changes under **Unreleased** in [CHANGELOG.md](CHANGELOG.md). Keep links inside the installed skill usable without the repository.
-4. From the repository root, run the checks below. The release check needs internet access. The other two run locally. Stage only the intended files before the whitespace check.
+4. From the repository root, run the offline checks below with Ruby, Minitest and ShellCheck. Stage only the intended files before the whitespace check.
 
 ```sh
 ruby ci/guide.rb
-curl -qfsS --retry 2 --max-time 20 https://api.github.com/repos/anomalyco/blood/releases/latest | ruby ci/release.rb
+ruby ci/release.rb --offline
+ruby tests/releases.rb
+ruby tests/maintenance.rb
+shellcheck ci/trial.sh ci/maintenance-gate.sh
 git diff --cached --check
 ```
 
@@ -42,6 +45,6 @@ Don't automate submissions without maintainer permission or mass-submit fixes to
 
 Explain why the change helps, how to reproduce it, and what remains untested. A failing example should fail before the fix and pass afterward. Do not weaken the test to make it pass.
 
-The **Validate Blood guide** job checks the installed file layout, guide metadata, links within the skill, and the release pin and archive digest. It does not run Blood or establish correctness, rights, or human understanding. Maintainers review those separately. Resolve discussions and wait for passing checks on the latest revision before merge.
+The **Validate Blood guide** job checks the installable file layout, guide metadata, links within the skill, and active replay pins against [the reviewed baseline](ci/releases.json). The [scheduled checks](README.md#updating-the-guide) look for upstream releases and changed assets separately. Neither runs Blood or establishes correctness, rights, or human understanding. Maintainers review those separately. Resolve discussions and wait for passing checks on the latest revision before merge.
 
 Critique the change, not the person. Give specific feedback and a way to correct mistakes. Maintainers may close spam or restrict harassment and repeated unsafe behavior. Report conduct concerns privately to [github@willbohn.com](mailto:github@willbohn.com).
