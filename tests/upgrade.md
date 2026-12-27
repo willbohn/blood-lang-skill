@@ -1,4 +1,14 @@
-# Blood 0.0.22 to 0.0.23
+# Blood upgrades and rollback
+
+## Blood 0.0.23 to 0.0.24
+
+**Verified 2026-12-26 UTC.** On the Arch host below, `ruby ci/maintenance.rb --manual` with a fresh private state directory detected [0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24) against the 0.0.23 inventory. The Linux archives matched both GitHub and `SHA256SUMS.txt`. See the [current digest and migration steps](../references/toolchain.md) and the 0.0.23 digest below. The package needed only a pin change. The driver now prints `blood 0.0.24 (store vintage #e480e909)` without the older build hash.
+
+Each of the three passes used fresh offline sandboxes. The workspace store changed from `f36` to `f37` and back. Hello passed twice and the language package passed three tests eleven times per pass, 105 fresh executions in all. All refusal locations below held. Both native pair builds gave the expected trace and writes. Both conditional mutations were refused at 9:14, both repairs preserved the writes, and the uncaught error printed `blood failure: hello.Closed` with exit 1. The rollback logs for all three tasks matched the first pass byte for byte. [Bloodshot](../references/bloodshot.md) needed separate repairs.
+
+To repeat this comparison with the blocks below, use `0.0.23 0.0.24` for the download loop and `0.0.23 0.0.24 0.0.23` for the trial loop. Keep the original lists to repeat the older comparison. The manual watcher does not replay a release already in the inventory.
+
+## Blood 0.0.22 to 0.0.23
 
 **Historical comparison.** Both releases passed the existing exercises, but 0.0.22 emitted extra pairs and silently lost vector writes. We selected 0.0.23. The [manifest](../examples/hello/package.blood) now tracks the latest release. Only scratch copies use the old pin.
 
@@ -97,6 +107,8 @@ for v in 0.0.22 0.0.23 0.0.22; do
                 version='blood 0.0.22 (#22a8a91f, store vintage #97d9c993)' ;;
         0.0.23) sha=22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a
                 version='blood 0.0.23 (#304e45c1, store vintage #ce5d0f30)' ;;
+        0.0.24) sha=e17a873659d8efbc8b772a50fdfda5d4caa34918f03d69b7bbc519028aceda94
+                version='blood 0.0.24 (store vintage #e480e909)' ;;
     esac
     archive=blood-$v-linux-x86_64.tar.gz
     printf '%s  %s\n' "$sha" "$archive" | sha256sum -c -
@@ -142,7 +154,9 @@ if [[ $3 != regressions ]]; then
     if [[ $v == 0.0.22 ]]; then
         test -d .blood/store-main
     else
-        test -d /work/cache/v1/ws/*/f36
+        format=f36
+        if [[ $v == 0.0.24 ]]; then format=f37; fi
+        test -d /work/cache/v1/ws/*/"$format"
         test ! -e .blood
     fi
     exit 0
