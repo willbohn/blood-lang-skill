@@ -4,11 +4,16 @@
 
 ## Replay from the repository root
 
-Use the [0.0.23 Linux x86-64 archive](../upgrade.md#replay). Download it once if needed. The replay takes a local archive, verifies its SHA-256 before extraction and needs an executable scratch filesystem and unprivileged user namespaces.
+This historical control pairs [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23) with the guide at `114ca5b`. Run in a clone with that commit available. Export the guide into scratch, not over your checkout. Newer guide bytes should fail the drift check. The replay verifies the compiler archive before extraction and needs an executable scratch filesystem and unprivileged user namespaces.
 
 ```bash
-set -eu
+set -euo pipefail
 scratch=$(mktemp -d)
+mkdir "$scratch/replay"
+git archive 114ca5bc728f01af9311bf7fbd8595cae605313d SKILL.md references | tar -x -C "$scratch/replay"
+cp -R tests "$scratch/replay/"
+(
+cd "$scratch/replay"
 archive=$scratch/blood.tar.gz
 curl -qfsSL --proto '=https' https://github.com/anomalyco/blood/releases/download/v0.0.23/blood-0.0.23-linux-x86_64.tar.gz -o "$archive"
 export LC_ALL=C
@@ -20,6 +25,7 @@ for run in a b; do
 done
 cmp "$scratch/a" "$scratch/b"
 sha256sum "$scratch/a"
+)
 ```
 
 Inspect the two logs in `$scratch`, then discard that directory. Stop on any nonzero exit, timeout, digest mismatch or unexpected result. The [guide CI](../../.github/workflows/guide.yml) does not run this replay.

@@ -1,0 +1,6 @@
+// Bill started four-hour blocks using integer arithmetic.
+pub fn port(hours: i64, tier: str) -> i64 {
+    if hours < 0 || hours > 48 { return -1 }
+    let cents: i64 = if tier == "standard" { 180 } else if tier == "réduit" { 90 } else { -1 }
+    if cents < 0 { -1 } else { ((hours + 3) / 4) * cents }
+}

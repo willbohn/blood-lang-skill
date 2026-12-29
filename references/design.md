@@ -13,7 +13,7 @@ Checked 2026-12-26 UTC. Blood has two official looks: the website and the launch
 | [buildwithblood.com](https://buildwithblood.com/) | Independent community directory | Community variants. Its metrics are self-reported |
 | [Blood Oath](https://x.com/baronunread/status/2136420709869990100), [Bone Native](https://x.com/TunaCookie_/status/2136409884098969951), [directory promo](https://x.com/idleshubh/status/2136136128998830164) | Community | What imitators borrow and add |
 
-[Bloodshot 0.1.1](https://github.com/anomalyco/bloodshot/releases/tag/v0.1.1) is public for Linux x86-64 and macOS arm64. The [tagged source](https://github.com/anomalyco/bloodshot/blob/v0.1.1/LICENSE) is MIT licensed. Its [README](https://github.com/anomalyco/bloodshot/blob/v0.1.1/README.md) targets Blood 0.0.23. The earlier Thorn listing is not the release license. No local render with Bloodshot has been verified here.
+[Bloodshot 0.1.1](https://github.com/anomalyco/bloodshot/releases/tag/v0.1.1) is public for Linux x86-64 and macOS arm64. The [tagged source](https://github.com/anomalyco/bloodshot/blob/v0.1.1/LICENSE) is MIT licensed. Its [README](https://github.com/anomalyco/bloodshot/blob/v0.1.1/README.md) targets Blood 0.0.23. The earlier Thorn listing is not the release license. See [Bloodshot on Linux](bloodshot.md) for the separate CLI, source and still checks.
 
 ## Web and docs register
 
