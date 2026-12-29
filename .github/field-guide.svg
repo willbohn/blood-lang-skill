@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 306" width="1200" height="306" role="img" aria-labelledby="title desc">
+  <title id="title">Blood Lang Skill</title>
+  <desc id="desc">A field guide to the Blood programming language. Two possible owners lend a view until its last read.</desc>
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.25" fill="#363636"/></pattern>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 2 2-2 M0 8 8 0 M6 10 10 6" stroke="#dc1f3a" stroke-width="2"/></pattern>
+  </defs>
+  <rect width="1200" height="306" rx="12" fill="#090909"/>
+  <rect x="685" y="22" width="490" height="262" fill="url(#dots)"/>
+  <path stroke="#383838" d="M48 67H642M48 243H642"/>
+  <path fill="#e8324c" d="M48 32h16v16H48zM70 32h5v16h-5z"/>
+  <g font-family="'DejaVu Sans Mono',monospace" font-size="18" letter-spacing="2" fill="#c6c6c6">
+    <text x="92" y="47">UNOFFICIAL FIELD GUIDE</text>
+    <text x="48" y="276">BUILD  /  BREAK  /  REPAIR</text>
+  </g>
+  <g font-family="'DejaVu Sans',sans-serif" font-weight="900" letter-spacing="-4">
+    <text x="40" y="164" font-size="114" fill="#f2f2f2">BLOOD</text>
+    <text x="45" y="224" font-size="62" fill="#e8324c">LANG SKILL</text>
+  </g>
+  <g fill="none" stroke-width="4" stroke-linecap="square">
+    <path stroke="#e8324c" d="M729 93H832L892 153H1071M729 213H832L892 153"/>
+    <path stroke="#8a8a8a" stroke-dasharray="3 9" d="M1080 153H1142"/>
+    <path stroke="#f2f2f2" d="M1071 130V176"/>
+    <circle cx="729" cy="93" r="9" fill="#090909" stroke="#e8324c"/>
+    <circle cx="729" cy="213" r="9" fill="#090909" stroke="#e8324c"/>
+    <path fill="#f2f2f2" d="M892 140 905 153 892 166 879 153Z"/>
+  </g>
+  <path fill="url(#hatch)" d="M1079 132h65v42h-65z"/>
+  <g font-family="'DejaVu Sans Mono',monospace" font-size="22" fill="#f2f2f2">
+    <text x="719" y="68">left</text><text x="719" y="249">right</text>
+    <text x="915" y="135">view str</text><text x="950" y="207" fill="#ff687b">last read</text>
+  </g>
+</svg>

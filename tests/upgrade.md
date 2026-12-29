@@ -1,6 +1,16 @@
-# Blood 0.0.22 to 0.0.23
+# Blood upgrades and rollback
 
-**Selected pin: `toolchain: "0.0.23"` for new work on this host.** Both releases passed the existing exercises, but 0.0.22 emitted extra pairs and silently lost vector writes. Keep the checked-in [manifest](../examples/hello/package.blood) at 0.0.22 to reproduce the historical results. Only the scratch candidate changes that pin.
+## Blood 0.0.23 to 0.0.24
+
+**Verified 2026-12-26 UTC.** On the Arch host below, `ruby ci/maintenance.rb --manual` with a fresh private state directory detected [0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24) against the 0.0.23 inventory. The Linux archives matched both GitHub and `SHA256SUMS.txt`. See the [current digest and migration steps](../references/toolchain.md) and the 0.0.23 digest below. The package needed only a pin change. The driver now prints `blood 0.0.24 (store vintage #e480e909)` without the older build hash.
+
+Each of the three passes used fresh offline sandboxes. The workspace store changed from `f36` to `f37` and back. Hello passed twice and the language package passed three tests eleven times per pass, 105 fresh executions in all. All refusal locations below held. Both native pair builds gave the expected trace and writes. Both conditional mutations were refused at 9:14, both repairs preserved the writes, and the uncaught error printed `blood failure: hello.Closed` with exit 1. The rollback logs for all three tasks matched the first pass byte for byte. [Bloodshot](../references/bloodshot.md) needed separate repairs.
+
+To repeat this comparison with the blocks below, use `0.0.23 0.0.24` for the download loop and `0.0.23 0.0.24 0.0.23` for the trial loop. Keep the original lists to repeat the older comparison. The manual watcher does not replay a release already in the inventory.
+
+## Blood 0.0.22 to 0.0.23
+
+**Historical comparison.** Both releases passed the existing exercises, but 0.0.22 emitted extra pairs and silently lost vector writes. We selected 0.0.23. The [manifest](../examples/hello/package.blood) now tracks the latest release. Only scratch copies use the old pin.
 
 ## Migration and isolation
 
@@ -38,7 +48,7 @@ Each broken language check exited 1 with empty stdout and one refusal. Both rele
 | Remove `fails` | `unhandled_failure` | 58:16 |
 | Remove `needs` | `service_wiring` | 59:5 |
 
-The first candidate replay stopped at 6:39. The generic message “no impl of the required trait for `T`” now names `std.Eq`. Only the candidate's scratch matcher changes that expected detail. The literal refusal also explains that 13 exceeds 12. The wrong diagnostic, column and primary file controls still failed to match, as required.
+The first candidate replay stopped at 6:39. The generic message “no impl of the required trait for `T`” now names `std.Eq`. The active replay expects the new wording. Only the historical 0.0.22 scratch matcher restores the old detail. The literal refusal also explains that 13 exceeds 12. The wrong diagnostic, column and primary file controls still failed to match, as required.
 
 ## Growing pair loops
 
@@ -97,6 +107,8 @@ for v in 0.0.22 0.0.23 0.0.22; do
                 version='blood 0.0.22 (#22a8a91f, store vintage #97d9c993)' ;;
         0.0.23) sha=22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a
                 version='blood 0.0.23 (#304e45c1, store vintage #ce5d0f30)' ;;
+        0.0.24) sha=e17a873659d8efbc8b772a50fdfda5d4caa34918f03d69b7bbc519028aceda94
+                version='blood 0.0.24 (store vintage #e480e909)' ;;
     esac
     archive=blood-$v-linux-x86_64.tar.gz
     printf '%s  %s\n' "$sha" "$archive" | sha256sum -c -
@@ -108,9 +120,7 @@ for v in 0.0.22 0.0.23 0.0.22; do
         mkdir -p "$work"/{home,cache,hello}
         pkg=$work/hello
         cp "$root/examples/hello/package.blood" "$pkg/"
-        if [[ $v == 0.0.23 ]]; then
-            sed -i 's/toolchain: "0\.0\.22"/toolchain: "0.0.23"/' "$pkg/package.blood"
-        fi
+        sed -i "s/toolchain: \"[0-9.]*\"/toolchain: \"$v\"/" "$pkg/package.blood"
         grep -Fxq "    toolchain: \"$v\"" "$pkg/package.blood"
         if [[ $task != regressions ]]; then
             cp "$root/examples/$task/main.blood" "$pkg/main.blood"
@@ -118,8 +128,8 @@ for v in 0.0.22 0.0.23 0.0.22; do
             sed -n '/ pkg lock --offline$/,/^REPLAY$/p' "$root/examples/$task/README.md" >"$work/block"
             grep -Fxq 'REPLAY' "$work/block"
             sed '/^REPLAY$/d' "$work/block" >"$work/replay"
-            if [[ $task == language && $v == 0.0.23 ]]; then
-                sed -i "s/required trait for /no impl of \`std.Eq\` for /" "$work/replay"
+            if [[ $task == language && $v == 0.0.22 ]]; then
+                sed -i "s/no impl of \`std\.Eq\` for /required trait for /" "$work/replay"
             fi
         else
             cp "$root"/tests/upgrade/*.blood "$work/"
@@ -144,7 +154,9 @@ if [[ $3 != regressions ]]; then
     if [[ $v == 0.0.22 ]]; then
         test -d .blood/store-main
     else
-        test -d /work/cache/v1/ws/*/f36
+        format=f36
+        if [[ $v == 0.0.24 ]]; then format=f37; fi
+        test -d /work/cache/v1/ws/*/"$format"
         test ! -e .blood
     fi
     exit 0
