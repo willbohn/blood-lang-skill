@@ -21,6 +21,7 @@
 
 ## 0.4 · Independent verification and skill hardening
 
+- [ ] Prepare the evaluation offline before running scored trials. Rebuild a correct control and reject a deliberately broken control for each task. Check that the toolchain-only workspace cannot read the guide, both arms cannot read hidden tests or shared memory, and grading receives no model or arm labels. Keep held-out materials out of the repository and stop for a separate run decision.
 - [ ] Freeze the guide commit, compiler digest, container image, equal budgets, scoring and environment invalidation rules. Use three unseen tasks covering package construction, diagnosis and behavioral repair. Give at least two independent model families three fresh trials per task with the installed guide and matching toolchain-only controls. Record serving model and provider. No web, shared memory, worked solutions or hints.
 - [ ] Grade outcomes only on clean rebuilds with hidden tests, blind to model identity. Check that a correct control passes and a deliberately broken one fails for the intended reason. Require all three guided trials per model and task to pass. Report controls separately. For a predefined environment failure, retain logs and repeat the entire affected cell. After a guide edit, use new equivalent tasks and rerun all cells. A targeted retest alone does not count.
 - [ ] Record the actual models, prompts, expected and observed results in `tests/independent-review.md`. Identify missing steps, misleading explanations and invented APIs. Resolve disagreements by running minimal cases against the pinned compiler and checking the matching upstream sources, not by voting.
@@ -63,6 +64,8 @@ Run independently of 0.3.1 through 1.0. A README with real output is sufficient.
 - [ ] **M1. Verify the tools.** In a disposable workspace verify the [Bloodshot 0.1.1 release](https://github.com/anomalyco/bloodshot/releases/tag/v0.1.1) for the host. Follow the [tagged first film](https://github.com/anomalyco/bloodshot/blob/v0.1.1/skills/bloodshot/references/first-film.md). Record the CLI versus source build requirements and inspect Copper Relay frames 89, 90 and 91 around contact.
 - [ ] **M2. Render one original demo.** Use the [existing sample](examples/media/) as a comparison. Show a real program result, readable code and a caveat. Capture or render without implying endorsement. Record tool versions, source rights, frame size, duration and audio sync.
 - [ ] **M3. Make it reusable.** Publish editable scene inputs and a short replay recipe. Check legibility at phone size, match displayed numbers to their source and give a still-image or terminal alternative. Keep generated binaries out of the installed guide.
+
+Keep Linux compatibility work optional. Recheck the standalone CLI's FFmpeg library requirements when evaluating a new Bloodshot release. Use stills exported by the film if the separate contact-sheet helper cannot build. Fix or replace the helper only if a demo needs frames from an encoded clip and direct extraction is not enough.
 
 ## Optional porting trial
 
