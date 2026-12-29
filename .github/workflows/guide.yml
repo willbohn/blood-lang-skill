@@ -1,5 +1,7 @@
 name: Blood guide
 on:
+  schedule:
+    - cron: '17 */6 * * *'
   pull_request:
     branches: [main]
   push:
@@ -9,6 +11,7 @@ permissions:
 jobs:
   guide:
     name: Validate Blood guide
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
@@ -17,3 +20,22 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - run: ruby ci/guide.rb
+      - run: ruby ci/release.rb --offline
+      - run: ruby tests/releases.rb
+      - run: ruby tests/maintenance.rb
+      - run: shellcheck ci/trial.sh ci/maintenance-gate.sh
+  releases:
+    name: Watch Blood and Bloodshot releases
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: ruby ci/watch.rb
+      - name: Check latest published Blood release
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          curl -qfsS --retry 2 --max-time 20 https://api.github.com/repos/anomalyco/blood/releases/latest | ruby ci/release.rb
