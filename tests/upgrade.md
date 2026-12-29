@@ -1,12 +1,55 @@
 # Blood upgrades and rollback
 
+## Blood 0.0.25 to 0.0.26
+
+**Verified on Arch x86-64, 2026-12-29 UTC.** The
+[0.0.25 patch](https://github.com/anomalyco/blood/releases/tag/v0.0.25) is the
+baseline for the
+[0.0.26 migration](https://github.com/anomalyco/blood/releases/tag/v0.0.26).
+Both Linux archives matched the asset digests and published checksums. The
+[replay](#replay) uses separate stores (`f37`, `f43`, `f37`). Each pass ran two
+hello tests and 33 language tests, including all ten refusal and repair pairs.
+The native pair traces, conditional writes and uncaught failure matched. The
+rollback report matched the baseline byte for byte.
+
+**Test the rewrite separately.** A compatible package can pass after a pin
+change without exercising any migration rule. Follow the
+[upgrade workflow](../references/toolchain.md#upgrade-an-existing-project) with
+the target archive's `share/migrations` intact. For hello, the preview changed
+only the pin. For a byte encoder, the rewrite changed two advice types and the
+pin, but left a note about `std.bytes.Writer.new`. A second preview found no
+more edits. Check and build still failed with `unbound_name` at
+`main.blood:20:13`. Replacing the removed writer with a vector restored all
+five native cases. A scripted repair proves this control, not model
+performance.
+
+The [development assignments](real-work.md) compare time and cost per verified
+delivery. Keep these public examples out of scored trials.
+
+### Run the encoder migration
+
+After the download block in [Replay](#replay), run this from the checkout
+root as a normal user with Git, Python 3.14 and Bubblewrap on Arch x86-64:
+
+```bash
+/usr/bin/python3 -IBS tests/upgrade/rewrite/replay.py \
+  "$scratch/blood-0.0.25-linux-x86_64.tar.gz" \
+  "$scratch/blood-0.0.26-linux-x86_64.tar.gz"
+```
+
+The runner checks both archive digests, then uses a disposable Git repository
+for the apply step. It never mounts the checkout. Expect a refusal for the
+removed writer before the fixture-specific repair. Two fresh tests and five
+native inputs must pass in each of the old, repaired and rollback phases.
+No external dependencies, installed compiler, model or host upgrade are needed.
+
 ## Blood 0.0.23 to 0.0.24
 
 **Verified 2026-12-26 UTC.** On the Arch host below, `ruby ci/maintenance.rb --manual` with a fresh private state directory detected [0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24) against the 0.0.23 inventory. The Linux archives matched both GitHub and `SHA256SUMS.txt`. See the [current digest and migration steps](../references/toolchain.md) and the 0.0.23 digest below. The package needed only a pin change. The driver now prints `blood 0.0.24 (store vintage #e480e909)` without the older build hash.
 
 Each of the three passes used fresh offline sandboxes. The workspace store changed from `f36` to `f37` and back. Hello passed twice and the language package passed three tests eleven times per pass, 105 fresh executions in all. All refusal locations below held. Both native pair builds gave the expected trace and writes. Both conditional mutations were refused at 9:14, both repairs preserved the writes, and the uncaught error printed `blood failure: hello.Closed` with exit 1. The rollback logs for all three tasks matched the first pass byte for byte. [Bloodshot](../references/bloodshot.md) needed separate repairs.
 
-To repeat this comparison with the blocks below, use `0.0.23 0.0.24` for the download loop and `0.0.23 0.0.24 0.0.23` for the trial loop. Keep the original lists to repeat the older comparison. The manual watcher does not replay a release already in the inventory.
+To repeat this comparison with the blocks below, use `0.0.23 0.0.24` for the download loop and `0.0.23 0.0.24 0.0.23` for the trial loop. For the older comparison use `0.0.22 0.0.23` and `0.0.22 0.0.23 0.0.22`. The manual watcher does not replay a release already in the inventory.
 
 ## Blood 0.0.22 to 0.0.23
 
@@ -80,14 +123,14 @@ Both candidate checks exited 1 with one refusal in `main.blood` and no stdout. A
 
 ## Replay
 
-Read the [migration notes](https://github.com/anomalyco/blood/releases/download/v0.0.23/UPGRADE.md) first. From the checkout root on [Arch Linux](../references/toolchain.md#replay-on-arch-linux), run both blocks in one Bash shell. Use a private scratch filesystem that allows execution. Only the download needs network access. Keep the printed directory for inspection, then discard it.
+Read the [migration notes](https://github.com/anomalyco/blood/releases/download/v0.0.26/UPGRADE.md) first. From the checkout root on [Arch Linux](../references/toolchain.md#replay-on-arch-linux), run both blocks in one Bash shell. Use a private scratch filesystem that allows execution. Only the download needs network access. Keep the printed directory for inspection, then discard it.
 
 ```bash
 scratch=$(mktemp -d) && printf 'Scratch: %s\n' "$scratch"
 (
 set -euo pipefail
 cd "${scratch:?}"
-for v in 0.0.22 0.0.23; do
+for v in 0.0.25 0.0.26; do
     url=https://github.com/anomalyco/blood/releases/download/v$v
     curl -qfsSL --proto '=https' -O "$url/blood-$v-linux-x86_64.tar.gz"
 done
@@ -101,7 +144,7 @@ The [hello](../examples/hello/README.md) and [language](../examples/language/REA
 set -euo pipefail
 root=$PWD
 cd "${scratch:?}"
-for v in 0.0.22 0.0.23 0.0.22; do
+for v in 0.0.25 0.0.26 0.0.25; do
     case $v in
         0.0.22) sha=f2189452575967f00d754e8a9c67dc6a915f9d8e8110b65514dcf52547e20b7b
                 version='blood 0.0.22 (#22a8a91f, store vintage #97d9c993)' ;;
@@ -109,6 +152,11 @@ for v in 0.0.22 0.0.23 0.0.22; do
                 version='blood 0.0.23 (#304e45c1, store vintage #ce5d0f30)' ;;
         0.0.24) sha=e17a873659d8efbc8b772a50fdfda5d4caa34918f03d69b7bbc519028aceda94
                 version='blood 0.0.24 (store vintage #e480e909)' ;;
+        0.0.25) sha=0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84
+                version='blood 0.0.25 (store vintage #e480e909)' ;;
+        0.0.26) sha=48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6
+                version='blood 0.0.26 (#9278c48e, store vintage #33f2e756)' ;;
+        *) exit 2 ;;
     esac
     archive=blood-$v-linux-x86_64.tar.gz
     printf '%s  %s\n' "$sha" "$archive" | sha256sum -c -
@@ -154,8 +202,12 @@ if [[ $3 != regressions ]]; then
     if [[ $v == 0.0.22 ]]; then
         test -d .blood/store-main
     else
-        format=f36
-        if [[ $v == 0.0.24 ]]; then format=f37; fi
+        case $v in
+            0.0.23) format=f36 ;;
+            0.0.24|0.0.25) format=f37 ;;
+            0.0.26) format=f43 ;;
+            *) exit 2 ;;
+        esac
         test -d /work/cache/v1/ws/*/"$format"
         test ! -e .blood
     fi

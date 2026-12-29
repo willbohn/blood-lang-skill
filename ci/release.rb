@@ -23,6 +23,41 @@ abort 'Untracked compiler pin in ci/releases.json' unless pin.fetch('blood').key
 archive = "blood-#{version}-linux-x86_64.tar.gz"
 url = 'https://github.com/anomalyco/blood/releases'
 
+# The installed table is the compatibility record. A blocked trial is evidence,
+# not a reason to replace the declared toolchain with the guide's compiler.
+path = 'references/bloodshot.md'
+media = section(path, 'Compiler compatibility')
+# A newer reviewed release can be blocked. Keep the last supported workspace.
+shot = File.read(path)[/\A# Build Bloodshot (\d+\.\d+\.\d+) on Linux$/, 1]
+abort "Missing reviewed Bloodshot release in #{path}" unless shot && pin.fetch('bloodshot').key?("v#{shot}")
+revision = media[/^Package revision: `([a-f0-9]{40})`/, 1]
+abort "Unreviewed package revision in #{path}" unless pin['package_snapshots'].key?(revision)
+expect(path, media, %r{https://github\.com/anomalyco/bloodshot/blob/v([^/]+)/workspace\.blood}, shot)
+rows = media.lines.grep(/^\|/).map(&:strip)
+abort "Invalid compatibility table in #{path}" unless rows.shift == '| Bloodshot | Blood | Role | Source | Still | Store | Checked |' &&
+                                                    rows.shift == '|---|---|---|---|---|---|---|'
+seen = {}
+rows.each do |row|
+  fields = row.delete_prefix('| ').delete_suffix(' |').split(' | ')
+  release, blood, role, source, still, store, date = fields
+  valid = fields.size == 7 && row == "| #{fields.join(' | ')} |" && release == shot &&
+          pin['blood'].key?("v#{blood}") && !seen.key?(blood) && %w[declared trial].include?(role) &&
+          %w[built repaired blocked untested].include?(source) && ['inspected', 'not run', 'failed', 'uninspected'].include?(still) &&
+          /\A\d{4}-\d{2}-\d{2}\z/.match?(date) && Date.iso8601(date).iso8601 == date
+  if %w[built repaired].include?(source)
+    valid &&= /\Af\d+\z/.match?(store) && !(role == 'declared' && source == 'repaired')
+  else
+    valid &&= still == 'not run' && (store == 'unknown' || (source == 'blocked' && /\Af\d+\z/.match?(store)))
+  end
+  abort "Invalid compiler evidence in #{path}" unless valid
+  seen[blood] = role
+rescue Date::Error
+  abort "Invalid date in #{path}"
+end
+declared = seen.select { |_, role| role == 'declared' }.keys
+abort "Missing declared or active compiler in #{path}" unless declared.one? && seen.key?(version)
+expect(path, media, /declared Blood (\d+\.\d+\.\d+)/, declared.first)
+
 path = 'examples/hello/package.blood'
 expect(path, File.read(path), /^[ \t]*toolchain[ \t]*:[ \t]*(.*)$/, %Q("#{version}"))
 expect('README.md', section('README.md', 'Try the first repair'), /examples were tested with \*\*Blood ([^*]+)\*\*/, version)

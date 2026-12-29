@@ -23,7 +23,7 @@ To run it on the [tested Arch Linux x86-64 setup](references/toolchain.md#replay
 1. Run the [hello replay](examples/hello/README.md). It verifies the compiler download, prints “Hello, Blood!”, breaks the return type, and rebuilds the repaired package. Keep the printed scratch path.
 2. Run the [language replay](examples/language/README.md) with that path. It checks ten refusals by name and location. After each repair, look for `executed=3 passed=3`. A cached pass can say `executed=0`.
 
-Both replays use Bash, Clang, GNU tools, and Bubblewrap with user namespaces. Only the download needs the network. The compiler sees a scratch copy, not your checkout. Blood is pre-alpha. The examples were tested with **Blood 0.0.24**, not every host or development build.
+Both replays use Bash, Clang, GNU tools, and Bubblewrap with user namespaces. Only the download needs the network. The compiler sees a scratch copy, not your checkout. Blood is pre-alpha. The examples were tested with **Blood 0.0.26**, not every host or development build.
 
 ## Install the skill
 
@@ -50,16 +50,20 @@ This copies the guide, its references, and the license. It doesn't install Blood
 | Question | Start here |
 | --- | --- |
 | Which compiler did this package actually run? | [Toolchain and manifest](references/toolchain.md) · [Upgrade and rollback](tests/upgrade.md) |
+| How do I upgrade an existing app? | [Preview the official rewrite, repair remaining issues and verify rollback](references/toolchain.md#upgrade-an-existing-project) |
 | Why does `quarter(13)` fail before the program starts? | [Refinements and runtime input](references/language.md#check-input-before-calling-the-refined-function) |
 | Can I replace GNU `du` if `bdu -ab` exits successfully? | [Five CLI comparisons](references/cli.md) · [Replay the missing file row](examples/cli/README.md) |
 | How do I test a failed write or compare `race` with `race_ok`? | [Test recipes](SKILL.md#procedure) · [Upstream evidence and limits](references/sources.md) |
 | How do I make a demo? | [Design notes](references/design.md) · [Bloodshot on Linux](references/bloodshot.md) · [Optional renderer](examples/media/README.md) |
+| How do I check when picture and sound meet? | [Replay Copper Relay](references/bloodshot.md#replay-copper-relay) · [Linux evidence](examples/media/bloodshot/README.md) |
 
 The [roadmap](ROADMAP.md) separates completed checks from proposed experiments. [Porting](PORTING.md) and media are optional.
 
 ## Updating the guide
 
-Target the [latest published Blood compiler](https://github.com/anomalyco/blood/releases/latest). From the repository root, compare the guide and Linux x86-64 digest with GitHub, then check both release feeds:
+Target the [latest published Blood compiler](https://github.com/anomalyco/blood/releases/latest) for the guide and new standalone projects. For [existing work](references/toolchain.md#choose-the-compiler), keep the project's compiler and locked dependencies. A new film in a tagged Bloodshot workspace counts as existing work. Keep older releases for active dependencies, reproduction and rollback. Do not retest every historical pair on each release.
+
+From the repository root, compare the guide and Linux x86-64 digest with GitHub, then check both release feeds:
 
 ```bash
 (
@@ -77,7 +81,7 @@ For each release, aim to record **verified**, **blocked** (with the reason), or 
 
 1. For a new compiler, read `UPGRADE.md`, the tagged guide, and `skills/blood`. Check new idioms against source. Verify the archive against the publisher's checksums. Update the [manifest](examples/hello/package.blood), replays, guide, and references together. Rerun both exercises and the [upgrade and rollback checks](tests/upgrade.md).
 2. When either project releases, read Bloodshot's tagged `workspace.blood` and package manifests. Test the declared pin unchanged. In a separate scratch copy, try latest Blood if it differs. Isolate the stores and check `blood --version` inside each build directory before building. Record the actual compiler and store. Never downgrade the guide to make Bloodshot build.
-3. Report the packaged CLI, a build from source, and inspected rendered output separately. A working CLI proves neither of the other two. Mark anything you didn't run as untested.
+3. Update the [compatibility table](references/bloodshot.md#compiler-compatibility) from the verified workspace and local results. Keep the previous table under a historical heading when changing the supported Bloodshot release. Record the platform, package revision, compiler role, source result, still, store and UTC date. The offline check parses this table directly. It checks consistency, not whether a build ran. Report the packaged CLI separately.
 4. Review the release IDs, asset names, and digests before editing [ci/releases.json](ci/releases.json). Each tag maps to the pair printed by the watcher: release ID and SHA-256 of the sorted JSON rows `[name, asset ID, digest]`. Keep older entries. Investigate replacements before accepting them. Update `compiler` and `linux_x86_64_sha256` only after replay. The watcher never edits the file.
 
 If the latest compiler is blocked, record its reviewed fingerprint and explain the blocker without advancing the active pin. The scheduled latest check stays red until the guide catches up. With no new releases, that failure alone does not start another trial or wake the worker, even after a merge. Keep the failed evidence. To retry before another release, run the [upgrade and rollback checks](tests/upgrade.md) with the new version in a disposable copy.
@@ -93,19 +97,23 @@ state="${XDG_STATE_HOME:-$HOME/.local/state}/blood-lang-reviews"
 ruby ci/maintenance.rb --manual "$state"
 ```
 
-With no pending release, the command returns `wakeAgent: false`. Otherwise it checks the release checksums, runs the native probes offline in Bubblewrap, and prints a private review directory. Read `draft.md`, `batch.json`, `results.json` and, when available, `UPGRADE.txt`, `api-diff.txt` and the frame previews there. A successful command means it prepared evidence, **not** that every trial passed. The `candidate/` copy contains proposed manifest and replay changes after a successful upgrade and rollback. Finish the guide and inventory there. Diff against `original/` before requesting review. Never publish raw diagnostics.
+With no pending release, the command returns `wakeAgent: false`. Otherwise it checks the release checksums, runs the native probes offline in Bubblewrap, and prints a private review directory. Read `draft.md`, `batch.json`, `results.json` and, when available, `compatibility.json`, `UPGRADE.txt`, `api-diff.txt` and the frame previews there. The compatibility record groups results by compiler and marks new stills uninspected. A successful command means it prepared evidence, **not** that every trial passed.
+
+For a compiler change, the runner previews `blood rewrite` on hello with its original pin. It proposes edits in `candidate/` only if the preview changes just that pin, the dependency update is unchanged, and the native replay and rollback pass. Missing migration files, notes or unfamiliar output require investigation. A clean hello preview does not prove a [project migration](references/toolchain.md#upgrade-an-existing-project). Finish the guide and inventory in the copy. Diff against `original/` before requesting review. Never publish raw diagnostics.
 
 The same batch reuses its draft. To retry after fixing a dependency, use a new private output directory and compare results. A missing or replaced reviewed release stops automatic trials. Investigate the discrepancy before trusting another download.
 
 ```mermaid
 flowchart LR
   A[Scheduled read-only check] -->|Failure on current main| B[Local release check]
-  B -->|New stable releases| C[Offline trials and private draft]
+  B -->|New stable releases| C[Isolated previews, native trials and private draft]
   C --> D[Guide edits and human review]
   D -->|Approved PR merges| E[Pull-only sync and comparison]
 ```
 
 **Optional Hermes integration.** After review and merge, use [the pre-run script](ci/maintenance-gate.sh) under the profile's `scripts/` directory with the clean `main` checkout as the working directory and [the worker instructions](ci/maintenance.md) as the prompt. This is a consumer of the existing scheduled check, not another upstream polling job. Keep weekly research separate. Use one hourly consumer with a pre-run timeout of at least 1,200 seconds. Place the optional media prefix under `$state/media` for this job. `--gate` checks the scheduled result, not upstream, on a green run. It prepares evidence before waking the model on a new batch, with a 1,100-second limit around the Ruby command. `--prepare` rechecks the failure and returns the existing directory. A failed download leaves no completed draft, so the next run retries. An interrupted review resumes until the worker saves `update.patch`, the PR text and `outcome.md`. Unchanged and completed batches skip the model. Pause the consumer to disable future runs. No step publishes changes.
+
+The hourly consumer never starts trials from a scheduled result older than 12 hours. If an otherwise valid result is late, the next tick checks again without waking the worker. At 24 hours the gate reports a stale watch. Invalid workflow identity and protection checks still fail immediately.
 
 After the existing pull-only sync runs, `ruby ci/maintenance.rb --compare "$BLOOD_INSTALLED_DIR"` compares the skill and references without overwriting local edits. Set `BLOOD_INSTALLED_DIR` to the installed skill directory to include that check in the pre-run script. A mismatch goes to stderr and does not block release intake. Run the comparison directly after delivery and inspect differences before claiming a match. A matching copy proves file identity only.
 

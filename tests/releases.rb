@@ -40,6 +40,21 @@ class PinTest < Minitest::Test
     check('references/toolchain.md', "toolchain: \"#{@version}\"", 'toolchain: "0.0.1"')
   end
 
+  def test_media_evidence_is_independent_of_the_guide_pin
+    path = 'references/bloodshot.md'
+    check(path, ' | declared | ', ' | trial | ')
+    row = File.readlines(path).find { |line| line.start_with?('| ') && line.split(' | ')[1] == @version }
+    check(path, row, row * 2)
+    check(path, row, '')
+    check(path, row, row.sub(/(declared|trial) \| [^|]+ \| [^|]+ \|/, 'trial | blocked | inspected |'))
+    check(path, row, row.sub(/(declared|trial) \| [^|]+ \| [^|]+ \|/, 'declared | repaired | inspected |'))
+    check(path, 'Package revision: `', 'Package revision: `bad')
+    check(path, /declared Blood [\d.]+/, 'declared Blood 99.99.99')
+    check(path, '[tagged workspace](https://github.com/anomalyco/bloodshot/blob/v', '[tagged workspace](https://github.com/anomalyco/bloodshot/blob/v9')
+    @pin['bloodshot']['v9.9.9'] = [999, 'a' * 64]
+    check('ci/releases.json', /\A.*\z/m, JSON.generate(@pin), passes: true)
+  end
+
   def test_replay_commands
     %w[examples/hello/README.md examples/language/README.md].each do |path|
       check(path, @sha, 'f' * 64)

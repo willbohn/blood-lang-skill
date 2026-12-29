@@ -14,17 +14,24 @@ module Maintenance
   VERSION = /\Av(\d+\.\d+\.\d+)\z/
 
   class DownloadFailed < StandardError; end
+  class LateWatch < Watch::Invalid; end
+  class ExpiredWatch < Watch::Invalid; end
 
-  def trigger?(run, head)
+  def trigger?(run, head, allow_previous: false)
     valid = %w[repository head_repository].all? do |key|
       repo = run[key]
       repo.is_a?(Hash) && repo['id'] == 1509552706 && repo['full_name'] == PROJECT
     end
     raise Watch::Invalid unless valid && run['event'] == 'schedule' && run['head_branch'] == 'main' &&
-                                run['head_sha'] == head && run['path'] == '.github/workflows/guide.yml' &&
+                                run['head_sha'].is_a?(String) && run['head_sha'].match?(/\A[0-9a-f]{40}\z/) &&
+                                (allow_previous || run['head_sha'] == head) && run['path'] == '.github/workflows/guide.yml' &&
                                 run['status'] == 'completed' && %w[success failure].include?(run['conclusion']) &&
-                                run['created_at'].is_a?(String) && (Time.now - Time.iso8601(run['created_at'])).between?(0, 43_200)
-    run['conclusion'] == 'failure'
+                                run['created_at'].is_a?(String)
+    age = Time.now - Time.iso8601(run['created_at'])
+    raise Watch::Invalid if age.negative?
+    raise ExpiredWatch if age >= 86_400
+    raise LateWatch if age > 43_200
+    run['head_sha'] == head && run['conclusion'] == 'failure'
   rescue ArgumentError
     raise Watch::Invalid
   end
@@ -132,9 +139,12 @@ module Maintenance
       runs = api("#{PROJECT}/actions/workflows/guide.yml/runs?event=schedule&branch=main&status=completed&per_page=1")
       run = runs.fetch('workflow_runs').fetch(0)
       # A merge normally precedes the first scheduled check on its new head.
-      return if run['head_sha'] != head && run['head_sha'].to_s.match?(/\A[0-9a-f]{40}\z/) &&
-                (Time.now - Time.iso8601(run.fetch('created_at'))).between?(0, 43_200)
-      return unless trigger?(run, head)
+      begin
+        return unless trigger?(run, head, allow_previous: true)
+      rescue LateWatch
+        # Never act on a stale trigger. Allow the hourly consumer to retry.
+        return
+      end
       raise Watch::Invalid unless `git branch --show-current`.strip == 'main' &&
                                   `git remote get-url --all origin`.strip == "https://github.com/#{PROJECT}.git" &&
                                   system('git', 'diff', '--quiet', 'HEAD', '--')
@@ -251,11 +261,13 @@ module Maintenance
     raise Watch::Invalid, 'unreviewed package snapshot' unless snapshot && Watch::SHA.match?(snapshot)
     get("https://codeload.github.com/anomalyco/blood/tar.gz/#{rev}", limit: 268_435_456, file: "#{dir}/pkg.tar.gz")
     raise Watch::Invalid, 'package snapshot mismatch' unless Digest::SHA256.file("#{dir}/pkg.tar.gz").hexdigest == snapshot
+    trials = {}
     [declared, latest].uniq.each do |version|
       # The preceding rollback may have left a different compiler in this slot.
       compiler(dir, rows, version)
       ok, output = probe(dir, 'source', version, shot, rev, declared)
-      built = output.lines.first.to_s.chomp[Watch::BUILD, 1] == version && output.include?("\nSource build passed\n")
+      stores = output.scan(%r{^Workspace store: /tmp/cache/v1/ws/[^/\s]+/(f\d+)$}).flatten
+      built = stores.one? && output.lines.first.to_s.chomp[Watch::BUILD, 1] == version && output.include?("\nSource build passed\n")
       if ok && built && (preview = output.match(/^Preview: ([A-Za-z0-9+\/=]+)\n\z/))
         File.binwrite("#{review}/frame-#{version}.png", Base64.strict_decode64(preview[1]))
         output = preview.pre_match
@@ -263,12 +275,19 @@ module Maintenance
         ok = false
       end
       repaired = output.include?("\nRetry with Bloodshot") ? ', scratch repair' : ''
+      source = repaired.empty? ? 'built' : 'repaired'
+      trials[version] = { source: built ? source : 'blocked', still: built ? (ok ? 'uninspected' : 'failed') : 'not run',
+                          store: stores.one? ? stores.first : 'unknown' }
       report["Source (declared #{declared}, trial #{version}#{repaired})"] = [built, output]
       report["Rendered frame (#{version})"] = [built ? ok : nil, built ? output.lines.last(3).join : 'Source build failed']
     rescue Watch::Invalid, KeyError => e
+      trials[version] = { source: 'untested', still: 'not run', store: 'unknown' }
       report["Source (#{version})"] = [false, e.message]
       report["Rendered frame (#{version})"] = [nil, 'No compiler']
     end
+    record = { bloodshot: shot, declared: declared, package_revision: rev, platform: RUBY_PLATFORM,
+               checked: Time.now.utc.to_date.iso8601, trials: trials }
+    File.write("#{review}/compatibility.json", JSON.pretty_generate(record) + "\n")
   end
 
   def synced?(installed)
@@ -327,6 +346,11 @@ module Maintenance
         builds = versions.each_with_index.map do |version, i|
           sha = compiler(scratch, rows, version)
           raise Watch::Invalid if version == old && sha != pin['linux_x86_64_sha256']
+          if version != old
+            # Use the original manifest, never the repinned compatibility probe.
+            FileUtils.cp(%w[examples/hello/package.blood examples/hello/main.blood], "#{scratch}/inputs")
+            report['Hello pin-only rewrite preview'] = probe(scratch, 'rewrite', version, old)
+          end
           pass = {}
           actual = blood(scratch, version, pass)
           report.merge!(pass.transform_keys { |k| i == 2 ? "Rollback #{k}" : k })
@@ -339,7 +363,7 @@ module Maintenance
                  report.fetch("Blood #{old} #{kind}") == report.fetch("Rollback Blood #{old} #{kind}")
                end)
         report[old == latest ? 'Pinned compiler identity' : 'Compiler identity and rollback control'] = [good, builds]
-        propose(copy, pin, build, sha) if good && latest != old
+        propose(copy, pin, build, sha) if good && latest != old && report.fetch('Hello pin-only rewrite preview').first
       rescue Watch::Invalid, KeyError => e
         report['Compiler verification'] = [false, e.message]
       end
@@ -387,6 +411,8 @@ if $PROGRAM_NAME == __FILE__
   end
   begin
     puts JSON.generate(Maintenance.run(File.expand_path(root), Watch.baseline, scheduled: mode != '--manual', gate: mode == '--gate'))
+  rescue Maintenance::ExpiredWatch
+    abort 'Maintenance blocked: no fresh scheduled Blood guide check in 24 hours. No baseline change.'
   rescue StandardError => e
     abort "Maintenance blocked: freshness or trial incomplete (#{e.class}). No baseline change."
   end

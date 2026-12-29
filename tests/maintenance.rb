@@ -71,6 +71,107 @@ class MaintenanceTest < Minitest::Test
     end
   end
 
+  def test_late_watch_waits_without_scanning_or_losing_identity_checks
+    head = 'a' * 40
+    repo = { 'id' => 1509552706, 'full_name' => Maintenance::PROJECT }
+    run = { 'event' => 'schedule', 'head_branch' => 'main', 'head_sha' => head,
+            'repository' => repo, 'head_repository' => repo, 'created_at' => '2026-12-29T07:11:25Z',
+            'status' => 'completed', 'path' => '.github/workflows/guide.yml', 'conclusion' => 'failure' }
+    main = { 'protected' => true, 'commit' => { 'sha' => head }, 'protection' => { 'required_status_checks' => {
+      'checks' => [{ 'context' => 'Validate Blood guide', 'app_id' => 15368 }]
+    } } }
+    api = ->(path) { path.end_with?('/main') ? main : { 'workflow_runs' => [run] } }
+    Maintenance.stub(:api, api) do
+      Watch.stub(:scan, ->(*) { flunk 'stale trigger reached release feeds' }) do
+        Time.stub(:now, Time.iso8601('2026-12-29T19:45:19Z')) do
+          assert_nil Maintenance.intake(@pin, scheduled: true, head: head)
+          run['event'] = 'push'
+          assert_raises(Watch::Invalid) { Maintenance.intake(@pin, scheduled: true, head: head) }
+          run['event'] = 'schedule'
+        end
+        Time.stub(:now, Time.iso8601('2026-12-30T07:11:25Z')) do
+          assert_raises(Maintenance::ExpiredWatch) { Maintenance.intake(@pin, scheduled: true, head: head) }
+        end
+        Time.stub(:now, Time.iso8601('2026-12-29T19:11:25Z')) do
+          assert Maintenance.trigger?(run, head)
+          assert_raises(Watch::Invalid) { Maintenance.intake(@pin, scheduled: true, head: 'b' * 40) }
+          run['head_sha'] = 'b' * 40
+          assert_nil Maintenance.intake(@pin, scheduled: true, head: head)
+        end
+      end
+    end
+  end
+
+  def test_media_records_declared_compiler_separately_from_a_blocked_trial
+    rev = 'a' * 40
+    snapshot = { rev => Digest::SHA256.hexdigest('fixture') }
+    probe = lambda do |_, kind, version, *|
+      case kind
+      when 'cli' then [true, 'startup']
+      when 'metadata' then [true, "0.0.23 #{rev}\n"]
+      when 'source'
+        next [false, 'load failed'] unless version == '0.0.23'
+        [true, "blood 0.0.23 (store vintage #12345678)\nWorkspace store: /tmp/cache/v1/ws/key/f36\nSource build passed\nPreview: eA==\n"]
+      else flunk kind
+      end
+    end
+    download = ->(_, file:, **) { File.write(file, 'fixture') }
+    Dir.mktmpdir do |dir|
+      Maintenance.stub(:archive, nil) do
+        Maintenance.stub(:compiler, nil) do
+          Maintenance.stub(:get, download) do
+            Maintenance.stub(:probe, probe) do
+              shot = @rows['bloodshot'].keys.first.delete_prefix('v')
+              Maintenance.media(dir, @rows, shot, '0.0.26', {}, dir, snapshot)
+            end
+          end
+        end
+      end
+      record = JSON.parse(File.read("#{dir}/compatibility.json"))
+      assert_equal rev, record['package_revision']
+      assert_equal '0.0.23', record['declared']
+      assert_equal %w[0.0.23 0.0.26], record['trials'].keys
+      assert_equal %w[built uninspected f36], record['trials']['0.0.23'].values_at('source', 'still', 'store')
+      assert_equal ['blocked', 'not run', 'unknown'], record['trials']['0.0.26'].values_at('source', 'still', 'store')
+      refute File.exist?("#{dir}/frame-0.0.26.png")
+    end
+  end
+
+  def test_proposal_needs_clean_rewrite_preview_and_rollback
+    old = @pin['compiler'].split[1]
+    latest = '9.9.9'
+    @rows['blood']['v9.9.9'] = { 'assets' => [] }
+    tags = { 'blood' => 'v9.9.9', 'bloodshot' => @rows['bloodshot'].keys.first }
+    files = %w[examples/hello/package.blood examples/hello/README.md examples/language/README.md]
+    [[:clean, true], [:notes, false], [:rollback, false]].each do |mode, expected|
+      calls = []
+      probe = lambda do |dir, kind, version, *args|
+        if kind == 'rewrite'
+          assert_equal [latest, old], [version, *args]
+          assert_equal File.read(files.first), File.read("#{dir}/inputs/package.blood")
+          next [mode != :notes, 'preview']
+        end
+        calls << version if kind == 'hello'
+        build = version == old ? @pin['compiler'] : 'blood 9.9.9 (store vintage #12345678)'
+        [true, mode == :rollback && calls.size == 3 ? "#{build}\ndrift" : build]
+      end
+      Dir.mktmpdir do |dir|
+        Maintenance.stub(:compiler, @pin['linux_x86_64_sha256']) do
+          Maintenance.stub(:probe, probe) do
+            Maintenance.stub(:media, nil) do
+              Open3.stub(:capture2, [files.join("\0"), Struct.new(:success?).new(true)]) do
+                Maintenance.trial(dir, @pin, { 'targets' => tags }, @rows)
+              end
+            end
+          end
+        end
+        assert_equal [old, latest, old], calls
+        assert_equal expected, File.read("#{dir}/candidate/#{files.first}").include?(latest)
+        assert_equal mode != :notes, JSON.parse(File.read("#{dir}/results.json")).fetch('Hello pin-only rewrite preview').first
+      end
+    end
+  end
+
   def test_rejects_downgrade_and_unlisted_latest
     blood, shot = @rows.values.map { |rows| rows.keys.first }
     assert_equal shot, Maintenance.targets(@pin, @rows, blood, shot)['bloodshot']
