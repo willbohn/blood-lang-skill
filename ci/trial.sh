@@ -29,6 +29,27 @@ fi
 mkdir /tmp/compiler
 bsdtar -xzf /in/compiler.tar.gz -C /tmp/compiler blood blood-dev std-store
 b=/tmp/compiler/blood
+if [[ $1 == rewrite ]]; then
+    # Only a pin-only preview with no notes may seed the automatic proposal.
+    bsdtar -xzf /in/compiler.tar.gz -C /tmp/compiler share/migrations
+    cp /inputs/{main,package}.blood .
+    grep -Fxq "    toolchain: \"$3\"" package.blood
+    export BLOOD_TOOLCHAIN=local
+    "$b" --version | tee /tmp/version
+    grep -Fq "blood $2 (" /tmp/version
+    "$b" pkg update --offline 2>&1 | tee /tmp/update
+    printf 'pkg: update: unchanged\n' | cmp - /tmp/update
+    "$b" rewrite --from "$3" --to "$2" 2>&1 | tee /tmp/preview
+    cmp /inputs/main.blood main.blood
+    cmp /inputs/package.blood package.blood
+    sed "s/toolchain: \"$3\"/toolchain: \"$2\"/" package.blood >/tmp/target
+    rc=0
+    diff -u --label package.blood --label package.blood package.blood /tmp/target >/tmp/expected || rc=$?
+    test "$rc" = 1
+    printf '\n1 file would change. Nothing written (re-run with --apply).\n' >>/tmp/expected
+    cmp /tmp/expected /tmp/preview
+    exit 0
+fi
 if [[ $1 == source ]]; then
     bsdtar -xzf /in/source.tar.gz --strip-components 1 "bloodshot-$3"
     grep -Fxq "$4" scripts/BLOOD_SHA

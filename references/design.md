@@ -104,9 +104,9 @@ These examples describe specific production methods, not every tool each creator
 | Scripted terminal session | A [VHS-tape recorder](https://github.com/evalexpr/bloodshot) written in Blood. [VHS](https://github.com/charmbracelet/vhs) itself works too | CLI demos that must replay identically |
 | Motion graphics from a file | [Arteria](https://github.com/regueiroangel/arteria): one JSON scene in, one MP4 out. MIT, Linux, macOS and Windows, includes its own agent guide. Used for the [blood-htop demo](https://x.com/tedin777/status/2136073985725276223) | Titles, benchmark cards and explainers |
 | Render the film in Blood | A [61-shot film](https://x.com/johnaf/status/2135780728621195309) with simulated liquid, using FFmpeg only to pack frames. A [72-second launch film](https://x.com/DecruxR/status/2135791860195131480) drawn and scored in Blood | When the video itself shows off Blood |
-| 3D pipeline | Anomaly staff used [OpenCode, image generation, Baku, Blender and Bloodshot](https://x.com/Gsimone/status/2135322282876662228). [Baku](https://github.com/anomalyco/baku) is Anomaly's agent-driven headless Blender (GPLv3). Bloodshot 0.1.1 is public | VFX shots and 3D props |
+| 3D pipeline | Anomaly staff used [OpenCode, image generation, Baku, Blender and Bloodshot](https://x.com/Gsimone/status/2135322282876662228). [Baku](https://github.com/anomalyco/baku) is Anomaly's agent-driven headless Blender (GPLv3). | VFX shots and 3D props |
 
-These tools are community or staff projects, not part of Blood. Check each one's platform support and licence before depending on it. None was installed or tested for this guide.
+These tools are separate projects. Check each one's platform support and licence before depending on it. The terminal recorder by `evalexpr` is unrelated to Anomaly's Bloodshot.
 
 ### Make one
 

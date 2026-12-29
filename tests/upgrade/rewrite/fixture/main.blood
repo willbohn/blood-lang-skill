@@ -1,0 +1,46 @@
+namespace advice
+
+priv fn file_tag(mode: std.sys.FileAdvice) -> u8 {
+    match mode {
+        .Sequential => 83
+        .Random => 82
+        _ => 45
+    }
+}
+
+priv fn map_tag(mode: std.MmapAdvice) -> u8 {
+    match mode {
+        .WillNeed => 87
+        .DontNeed => 68
+        _ => 45
+    }
+}
+
+priv fn frame(n: u8) -> Vec<u8> {
+    let w = std.bytes.Writer.new()
+    w.push_u8(0)
+    w.push_u8(if n < 128 { file_tag(.Sequential) } else { file_tag(.Random) })
+    w.push_u8(if n == 0 { map_tag(.DontNeed) } else { map_tag(.WillNeed) })
+    w.push_u8(n)
+    w.put_u8(0, 3)
+    w.into_vec()
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let input = std.bytes.Bytes.new()
+    assert std.sys.Stdio.read_in(mut input)? == 1
+    let packet = frame(input.byte(0))
+    std.sys.Stdio.write_out(packet.view_of())?
+}
+
+test "zero encodes a discard hint and retains the NUL" {
+    let p = frame(0)
+    assert p.len() == 4 && p[0] == 3 && p[1] == 83 && p[2] == 68 && p[3] == 0
+}
+
+test "random access begins at 128" {
+    let a = frame(127)
+    let b = frame(128)
+    assert a[1] == 83 && b[1] == 82 && a[2] == 87 && b[2] == 87
+    assert a[3] == 127 && b[3] == 128
+}
