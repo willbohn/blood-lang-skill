@@ -1,0 +1,25 @@
+// Each two-digit token records one visit to (i, j), numbered from 1.
+namespace hello
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let sums: [u64; 6] = [1, 2, 3, 4, 5, 6]
+    let bounds: [u64; 4] = [0, 1, 3, 6]
+    let i: u64 = 0
+    let round: u64 = 0
+    while round < 4 {
+        let n = bounds[round]
+        let trace: u64 = 0
+        while i < n {
+            let j = i + 1
+            while j < n {
+                trace = trace * 100 + (i + 1) * 10 + (j + 1)
+                // Keep the indexed write that triggers the 0.0.22 miscompile.
+                sums[i] = sums[i] + sums[j]
+                j += 1
+            }
+            i += 1
+        }
+        std.sys.Stdio.write_out("$n:$trace ${sums[0]}\n")?
+        round += 1
+    }
+}

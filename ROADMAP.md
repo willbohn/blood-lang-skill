@@ -1,6 +1,6 @@
 # Blood skill roadmap
 
-**Goal:** A developer or agent starting from the installed guide can build, debug and maintain a small Blood application. Milestones are skill targets, not compiler releases. Start at 0.3.1. [Optional media](#optional-media-track) and [porting](#optional-porting-trial) never block core work or a release.
+**Goal:** A developer or agent starting from the installed guide can build, debug and maintain a small Blood application. Milestones are skill targets, not compiler releases. Start at the first unchecked core item. [Optional media](#optional-media-track) and [porting](#optional-porting-trial) never block core work or a release.
 
 ## 0.2 · Establish the source baseline
 
@@ -14,13 +14,14 @@
 
 ## 0.3.1 · Check the compiler upgrade before testing the guide
 
-- [ ] Keep 0.0.22 as the recorded baseline. Replay hello and the ten repairs in separate clean copies on 0.0.22 and [0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23). Pin each archive and store separately. Capture versions, native output, diagnostic names and positions, and fresh execution counts. Explain differences before changing the supported version.
-- [ ] Check [the migration notes](https://github.com/anomalyco/blood/releases/download/v0.0.23/UPGRADE.md) before replay. Isolate the user cache as well as the checkout. Update the candidate manifest pin only in its copy. Check scripts that assume a repository-local store or parse uncaught errors.
-- [ ] Reproduce [the pair-loop case](https://github.com/anomalyco/blood/pull/4872) with an outer index carried across rounds as the bound grows. Compare each round’s ordered pairs against explicit expectations in native development and release builds. Include empty and singleton inputs. A matching final count is insufficient.
-- [ ] For [conditional mutation](https://github.com/anomalyco/blood/pull/4709), record both versions’ behavior for `if` and `match` arguments. Expect `invalid_inout_argument` on 0.0.23. Move the call inside each branch and assert only the chosen vector changes. Record the selected pin and rollback in `tests/upgrade.md`.
+- [x] [Replay hello and all ten repairs](tests/upgrade.md#hello-and-ten-repairs) on 0.0.22 and 0.0.23. Compare native output, diagnostic names and positions, and fresh execution counts. Preserve the historical pin.
+- [x] [Check the migration notes and isolate each archive, manifest, store and user cache](tests/upgrade.md#migration-and-isolation). Check scripts for repository-local stores and uncaught error payloads.
+- [x] [Compare ordered pairs per round](tests/upgrade.md#growing-pair-loops) in native development and release builds. Carry the outer index across growing bounds, including empty and singleton inputs.
+- [x] [Check conditional `mut` arguments](tests/upgrade.md#conditional-mutation) for `if` and `match`. Require `invalid_inout_argument` on 0.0.23 and verify that only the chosen vector changes after repair. [Select a pin and exercise rollback](tests/upgrade.md#rollback).
 
 ## 0.4 · Independent verification and skill hardening
 
+- [ ] Prepare the evaluation offline before running scored trials. Rebuild a correct control and reject a deliberately broken control for each task. Check that the toolchain-only workspace cannot read the guide, both arms cannot read hidden tests or shared memory, and grading receives no model or arm labels. Keep held-out materials out of the repository and stop for a separate run decision.
 - [ ] Freeze the guide commit, compiler digest, container image, equal budgets, scoring and environment invalidation rules. Use three unseen tasks covering package construction, diagnosis and behavioral repair. Give at least two independent model families three fresh trials per task with the installed guide and matching toolchain-only controls. Record serving model and provider. No web, shared memory, worked solutions or hints.
 - [ ] Grade outcomes only on clean rebuilds with hidden tests, blind to model identity. Check that a correct control passes and a deliberately broken one fails for the intended reason. Require all three guided trials per model and task to pass. Report controls separately. For a predefined environment failure, retain logs and repeat the entire affected cell. After a guide edit, use new equivalent tasks and rerun all cells. A targeted retest alone does not count.
 - [ ] Record the actual models, prompts, expected and observed results in `tests/independent-review.md`. Identify missing steps, misleading explanations and invented APIs. Resolve disagreements by running minimal cases against the pinned compiler and checking the matching upstream sources, not by voting.
@@ -64,6 +65,8 @@ Run independently of 0.3.1 through 1.0. A README with real output is sufficient.
 - [ ] **M2. Render one original demo.** Use the [existing sample](examples/media/) as a comparison. Show a real program result, readable code and a caveat. Capture or render without implying endorsement. Record tool versions, source rights, frame size, duration and audio sync.
 - [ ] **M3. Make it reusable.** Publish editable scene inputs and a short replay recipe. Check legibility at phone size, match displayed numbers to their source and give a still-image or terminal alternative. Keep generated binaries out of the installed guide.
 
+Keep Linux compatibility work optional. Recheck the standalone CLI's FFmpeg library requirements when evaluating a new Bloodshot release. Use stills exported by the film if the separate contact-sheet helper cannot build. Fix or replace the helper only if a demo needs frames from an encoded clip and direct extraction is not enough.
+
 ## Optional porting trial
 
 - [ ] Follow the [Blood Anything evaluation](PORTING.md) only with a supported version pair. Require a working control and a detected boundary error before recommending a native port. No third-party tool or worked example enters blind evaluation.
@@ -72,4 +75,4 @@ Run independently of 0.3.1 through 1.0. A README with real output is sufficient.
 
 Application and target tests require a working compiler. If blocked, record the missing prerequisite and leave the item open. Never infer test results from documentation.
 
-For each change, cite a revision or access date, label evidence as documented, source-inspected or executed, and record reproducible commands, environment and expected versus actual outcomes for executed cases. Link the evidence beside each completed checkbox. Review releases weekly during pre-alpha and rerun affected cases after breaking changes. Follow the [sync rules](README.md#updating-the-guide) and preserve local edits.
+For each change, cite a revision or access date, label evidence as documented, source-inspected or executed, and record reproducible commands, environment and expected versus actual outcomes for executed cases. Link the evidence beside each completed checkbox. Check the [latest published release](https://github.com/anomalyco/blood/releases/latest) before new work and rerun affected cases on each upgrade. Follow the [update and sync rules](README.md#updating-the-guide) and preserve local edits.

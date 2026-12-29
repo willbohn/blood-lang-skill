@@ -1,0 +1,6 @@
+// Exercise native stderr with a visible payload on the baseline.
+namespace hello
+
+@derive(Copy, Show) struct Closed { code: u8 }
+
+pub fn main() fails { Closed } { fail Closed { code: 7 } }
