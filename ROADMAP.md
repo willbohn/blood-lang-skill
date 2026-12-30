@@ -21,6 +21,17 @@
 
 ## 0.4 · Independent verification and skill hardening
 
+The [offline rebuild rehearsal](tests/independent-review/README.md),
+[decision controls](tests/skill-value.md), and [public practice assignments](tests/real-work.md)
+are in place. They are not scored results. The offline rehearsal used Blood
+0.0.23 and a historical guide; it does not qualify the current installation
+or a hosted trial. Keep the remaining checks below open.
+
+- [ ] Measure time and settled cost per verified delivery on an unseen
+  two-client upgrade. Both arms get the same pinned official Blood and
+  Bloodshot materials and identical post-rewrite files. Only one gets this
+  guide. Keep this comparison separate from the bare-toolchain verification
+  below. Qualify the private grader and secure a separate run decision first.
 - [ ] Prepare the evaluation offline before running scored trials. Rebuild a correct control and reject a deliberately broken control for each task. Check that the toolchain-only workspace cannot read the guide, both arms cannot read hidden tests or shared memory, and grading receives no model or arm labels. Keep held-out materials out of the repository and stop for a separate run decision.
 - [ ] Freeze the guide commit, compiler digest, container image, equal budgets, scoring and environment invalidation rules. Use three unseen tasks covering package construction, diagnosis and behavioral repair. Give at least two independent model families three fresh trials per task with the installed guide and matching toolchain-only controls. Record serving model and provider. No web, shared memory, worked solutions or hints.
 - [ ] Grade outcomes only on clean rebuilds with hidden tests, blind to model identity. Check that a correct control passes and a deliberately broken one fails for the intended reason. Require all three guided trials per model and task to pass. Report controls separately. For a predefined environment failure, retain logs and repeat the entire affected cell. After a guide edit, use new equivalent tasks and rerun all cells. A targeted retest alone does not count.
@@ -61,15 +72,28 @@
 
 Run independently of 0.3.1 through 1.0. A README with real output is sufficient. No required editor, agent, generator, account or paid service.
 
-- [ ] **M1. Verify the tools.** In a disposable workspace verify the [Bloodshot 0.1.1 release](https://github.com/anomalyco/bloodshot/releases/tag/v0.1.1) for the host. Follow the [tagged first film](https://github.com/anomalyco/bloodshot/blob/v0.1.1/skills/bloodshot/references/first-film.md). Record the CLI versus source build requirements and inspect Copper Relay frames 89, 90 and 91 around contact.
-- [ ] **M2. Render one original demo.** Use the [existing sample](examples/media/) as a comparison. Show a real program result, readable code and a caveat. Capture or render without implying endorsement. Record tool versions, source rights, frame size, duration and audio sync.
+- [x] **M1. Verify the tools.** The [Copper Relay record](examples/media/bloodshot/README.md) covers the signed Bloodshot 0.1.1 Linux CLI, its separate source build with Blood 0.0.23, and contact frames 89, 90 and 91. The [compatibility matrix](references/bloodshot.md#compiler-compatibility) distinguishes that result from newer compiler trials.
+- [x] **M2. Render one original demo.** The [six-slot wheel](examples/media/bloodshot-m2/README.md) rendered native stdout in a silent, 12-second portrait clip. The record includes tool versions, rights, and phone-size OCR limits. It is not a benchmark or a Bloodshot render.
 - [ ] **M3. Make it reusable.** Publish editable scene inputs and a short replay recipe. Check legibility at phone size, match displayed numbers to their source and give a still-image or terminal alternative. Keep generated binaries out of the installed guide.
 
 Keep Linux compatibility work optional. Recheck the standalone CLI's FFmpeg library requirements when evaluating a new Bloodshot release. Use stills exported by the film if the separate contact-sheet helper cannot build. Fix or replace the helper only if a demo needs frames from an encoded clip and direct extraction is not enough.
 
 ## Optional porting trial
 
+The [historical native trial](PORTING.md#native-trial) caught two deliberate
+boundary errors on an older supported pair. It does not qualify the current
+Blood compiler for this converter.
+
 - [ ] Follow the [Blood Anything evaluation](PORTING.md) only with a supported version pair. Require a working control and a detected boundary error before recommending a native port. No third-party tool or worked example enters blind evaluation.
+
+## Delivery and distribution
+
+The [contribution policy](CONTRIBUTING.md), [MIT license](LICENSE), and
+[required guide checks](.github/workflows/guide.yml) are in place. The guide
+checks do not run the compiler. Verify native behavior separately in isolated
+CI, and rehearse a clean install and rollback from a pinned distribution
+artifact before tagging a release. Keep private evidence and generated media
+out of the installable skill.
 
 ## Working rules
 
