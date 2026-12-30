@@ -84,7 +84,7 @@ The [historical native trial](PORTING.md#native-trial) caught two deliberate
 boundary errors on an older supported pair. It does not qualify the current
 Blood compiler for this converter.
 
-- [ ] Follow the [Blood Anything evaluation](PORTING.md) only with a supported version pair. Require a working control and a detected boundary error before recommending a native port. No third-party tool or worked example enters blind evaluation.
+- [x] Decide whether to adopt the converter. The [historical trial](PORTING.md#native-trial) replayed both repairs. The [current decision](PORTING.md) is **do not adopt** because the converter does not list the active compiler. Recheck when a published converter release lists that compiler. Keep the worked examples out of blind evaluation.
 
 ## Delivery and distribution
 
