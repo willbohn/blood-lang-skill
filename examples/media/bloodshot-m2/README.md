@@ -24,7 +24,16 @@ Read `build.txt`, `stdout.txt`, and `ffprobe.json` next to `six-slot-wheel.mp4`.
 7 -> 1
 ```
 
-## Executed evidence · 2026-12-26 UTC
+## Editable inputs and terminal alternative
+
+Edit the captions, sizes, and positions in [replay.sh](replay.sh). The script
+reads the displayed function from [main.blood](main.blood) and the results
+from the executable, so the film does not need a second copy of the code or
+output. Rerun the replay after an edit. If you cannot watch the clip, read
+the function and the terminal transcript above. They show the same result:
+tick 6 wraps to slot 0.
+
+## Executed evidence · 2026-12-26 and 2026-12-30 UTC
 
 | Check | Observed |
 | --- | --- |
@@ -32,7 +41,7 @@ Read `build.txt`, `stdout.txt`, and `ffprobe.json` next to `six-slot-wheel.mp4`.
 | Build environment | Arch Linux x86-64, glibc 2.44, Clang 23.1.7, Bash 5.3.20, Bubblewrap 0.13.1 |
 | Blood replay | Offline lock verified zero dependencies. Check and lint passed with zero findings. One test executed and passed with the verdict cache disabled. The release executable exited 0, matched stdout byte for byte, and wrote nothing to stderr. |
 | Renderer and probe | FFmpeg and ffprobe `n9.1`. The single stream was H.264 video, 1080×1920, `30/1` fps, with 360 decoded frames. Container duration `12.000000` seconds. No audio stream, so sync does not apply. |
-| Local legibility | At 6 seconds, bright content fit within pixels `(90, 120)`–`(989, 1771)` on the full frame and `(30, 40)`–`(329, 590)` on a 360×640 downscale. Tesseract 5.5.6 recovered the title, wrap result `6 -> 0`, and fixed-input caveat at both sizes. It misread some code glyphs and the version at phone size. This is a layout and OCR check, not a human phone viewing test. |
+| Phone-size legibility | The Dec 30 replay enlarges the code and version and shortens the wrap caption. At 6 seconds, Tesseract 5.5.6 read the wrap caption, `0.0.23`, and all three output pairs on the 360×640 frame. It still misread one glyph in the return type. AI visual inspection read `u64` with no apparent clipping. A human phone check is pending. |
 
 Repeat the size check with:
 
