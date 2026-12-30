@@ -1,6 +1,6 @@
 # Diagnose Blood language errors
 
-[Replay the ten pairs](https://github.com/willbohn/blood-lang-skill/tree/main/examples/language) with the [Blood 0.0.26 toolchain](toolchain.md). Start with the working `main.blood`. Each row below changes one rule, then restores the original. These are local exercises, not a run of the entire upstream site.
+[Replay the ten pairs](https://github.com/willbohn/blood-lang-skill/tree/main/examples/language) with the [Blood 0.0.28 toolchain](toolchain.md). Start with the working `main.blood`. Each row below changes one rule, then restores the original. These are local exercises, not a run of the entire upstream site.
 
 ## Read the first refusal
 
@@ -34,7 +34,7 @@ In 0.0.24, reading an element can lend a view. If a replacement record keeps own
 
 ## Replay results
 
-**Executed 2026-12-29 UTC** on [Arch Linux x86-64](toolchain.md#replay-on-arch-linux). `blood --version` printed `blood 0.0.26 (#9278c48e, store vintage #33f2e756)`. `blood pkg lock --offline` reported `pkg: 0 verified dependencies`. Both exited 0. Each broken `blood check` exited 1 with empty stdout and the expected single refusal on stderr. Locations are `main.blood` line:column. The last two rows use `blood check hello.read_clock` to isolate the definition.
+**Executed 2026-12-30 UTC** on [Arch Linux x86-64](toolchain.md#replay-on-arch-linux). `blood --version` printed `blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)`. `blood pkg lock --offline` reported `pkg: 0 verified dependencies`. Both exited 0. Each broken `blood check` exited 1 with empty stdout and the expected single refusal on stderr. Locations are `main.blood` line:column. The last two rows use `blood check hello.read_clock` to isolate the definition.
 
 | Change | Expected and observed diagnostic | Location |
 |---|---|---|

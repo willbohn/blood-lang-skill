@@ -1,5 +1,13 @@
 # Blood upgrades and rollback
 
+## Blood 0.0.26 to 0.0.28
+
+**Verified on Arch Linux x86-64, 2026-12-30 UTC.** The [0.0.27 release](https://github.com/anomalyco/blood/releases/tag/v0.0.27) introduced cache format 47 and explicit root grant origins. It was superseded as the standalone target by [0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28), which kept that format. All three Linux archives matched the published checksums and asset digests.
+
+The [replay](#replay) checks 0.0.26 (`f43`), 0.0.27 (`f47`), 0.0.28 (`f47`) and a fresh 0.0.26 rollback (`f43`). Each pass ran two hello and 33 language tests (140 fresh executions total), with all ten refusal and repair pairs. Native dev/release pair traces, conditional writes and the uncaught failure matched; rollback reproduced the baseline. The two `f47` runs used separate stores.
+
+Separately, the 0.0.28 bundled rewrite on the original 0.0.26 hello package reported an unchanged offline dependency update. Preview and apply changed only the pin, without notes. A second preview reported no edits; check, lint, one more fresh test and the native greeting passed. This control does not migrate grants, native archives or a Bloodshot workspace.
+
 ## Blood 0.0.25 to 0.0.26
 
 **Verified on Arch x86-64, 2026-12-29 UTC.** The
@@ -7,7 +15,7 @@
 baseline for the
 [0.0.26 migration](https://github.com/anomalyco/blood/releases/tag/v0.0.26).
 Both Linux archives matched the asset digests and published checksums. The
-[replay](#replay) uses separate stores (`f37`, `f43`, `f37`). Each pass ran two
+[replay](#replay) used separate stores (`f37`, `f43`, `f37`). Each pass ran two
 hello tests and 33 language tests, including all ten refusal and repair pairs.
 The native pair traces, conditional writes and uncaught failure matched. The
 rollback report matched the baseline byte for byte.
@@ -28,8 +36,9 @@ delivery. Keep these public examples out of scored trials.
 
 ### Run the encoder migration
 
-After the download block in [Replay](#replay), run this from the checkout
-root as a normal user with Git, Python 3.14 and Bubblewrap on Arch x86-64:
+For this historical fixture, use `0.0.25 0.0.26` in the download loop in
+[Replay](#replay). Then run this from the checkout root as a normal user with
+Git, Python 3.14 and Bubblewrap on Arch x86-64:
 
 ```bash
 /usr/bin/python3 -IBS tests/upgrade/rewrite/replay.py \
@@ -123,28 +132,28 @@ Both candidate checks exited 1 with one refusal in `main.blood` and no stdout. A
 
 ## Replay
 
-Read the [migration notes](https://github.com/anomalyco/blood/releases/download/v0.0.26/UPGRADE.md) first. From the checkout root on [Arch Linux](../references/toolchain.md#replay-on-arch-linux), run both blocks in one Bash shell. Use a private scratch filesystem that allows execution. Only the download needs network access. Keep the printed directory for inspection, then discard it.
+Read the [0.0.27](https://github.com/anomalyco/blood/releases/download/v0.0.27/UPGRADE.md) and [0.0.28](https://github.com/anomalyco/blood/releases/download/v0.0.28/UPGRADE.md) migration notes first. From the checkout root on [Arch Linux](../references/toolchain.md#replay-on-arch-linux), run both blocks in one Bash shell. Use a private scratch filesystem that allows execution. Only the download needs network access. Keep the printed directory for inspection, then discard it.
 
 ```bash
 scratch=$(mktemp -d) && printf 'Scratch: %s\n' "$scratch"
 (
 set -euo pipefail
 cd "${scratch:?}"
-for v in 0.0.25 0.0.26; do
+for v in 0.0.26 0.0.27 0.0.28; do
     url=https://github.com/anomalyco/blood/releases/download/v$v
     curl -qfsSL --proto '=https' -O "$url/blood-$v-linux-x86_64.tar.gz"
 done
 )
 ```
 
-The [hello](../examples/hello/README.md) and [language](../examples/language/README.md) replays already define the failures, controls, repairs and native comparisons. Reuse their sandbox commands from `pkg lock` onward, after checking the version here. Inspect those blocks before running. The third pass restores the baseline from scratch.
+The [hello](../examples/hello/README.md) and [language](../examples/language/README.md) replays already define the failures, controls, repairs and native comparisons. Reuse their sandbox commands from `pkg lock` onward, after checking the version here. Inspect those blocks before running. The final pass restores the baseline from scratch.
 
 ```bash
 (
 set -euo pipefail
 root=$PWD
 cd "${scratch:?}"
-for v in 0.0.25 0.0.26 0.0.25; do
+for v in 0.0.26 0.0.27 0.0.28 0.0.26; do
     case $v in
         0.0.22) sha=f2189452575967f00d754e8a9c67dc6a915f9d8e8110b65514dcf52547e20b7b
                 version='blood 0.0.22 (#22a8a91f, store vintage #97d9c993)' ;;
@@ -156,6 +165,10 @@ for v in 0.0.25 0.0.26 0.0.25; do
                 version='blood 0.0.25 (store vintage #e480e909)' ;;
         0.0.26) sha=48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6
                 version='blood 0.0.26 (#9278c48e, store vintage #33f2e756)' ;;
+        0.0.27) sha=cf8ed8424b7a6bf28425c3464ba9f4d4c005bd0a3c424a14df612ece0e28878a
+                version='blood 0.0.27 (#b574eb11, store vintage #b6a0044a)' ;;
+        0.0.28) sha=6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b
+                version='blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)' ;;
         *) exit 2 ;;
     esac
     archive=blood-$v-linux-x86_64.tar.gz
@@ -206,6 +219,7 @@ if [[ $3 != regressions ]]; then
             0.0.23) format=f36 ;;
             0.0.24|0.0.25) format=f37 ;;
             0.0.26) format=f43 ;;
+            0.0.27|0.0.28) format=f47 ;;
             *) exit 2 ;;
         esac
         test -d /work/cache/v1/ws/*/"$format"

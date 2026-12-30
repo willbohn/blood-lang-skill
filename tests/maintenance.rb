@@ -28,7 +28,7 @@ class MaintenanceTest < Minitest::Test
       2.times do |index|
         status = Maintenance.prepare(dir, batch) do |path|
           calls += 1
-          File.write(File.join(path, 'draft.md'), 'pending human review')
+          File.write(File.join(path, 'draft.md'), 'draft')
         end
         assert_equal index.zero?, status[:wakeAgent]
         assert File.file?(File.join(status.fetch(:path), 'draft.md'))
@@ -216,6 +216,8 @@ class MaintenanceTest < Minitest::Test
       draft = File.read("#{dir}/draft.md")
       assert_includes draft, 'hello: passed'
       assert_includes draft, 'source: blocked'
+      assert_includes draft, 'independent agent review'
+      refute_includes draft, 'actual human review before submission'
       refute_includes draft, 'unsafe'
       refute_includes draft, 'ready for publication'
       assert_includes File.read("#{dir}/results.json"), 'failed'
