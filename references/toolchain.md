@@ -128,6 +128,22 @@ For multiple packages, list `members` in `workspace.blood` and put the [toolchai
 
 Use `deps` for normal dependencies and `test_deps` for test-only packages. `.Blood` follows the compiler release tag. `.Path` points to a workspace member and `.Git` selects a repository revision. Review direct `Dep.caps` and transitive `Grant` entries before running `blood pkg lock` to pin contents in `package.lock`. For upgrades, use the target driver as above. No external package was fetched in the encoder exercise.
 
+### Verify locked packages offline
+
+Before disconnecting, prepare a disposable cache with the pinned compiler and
+`blood pkg fetch` on a trusted copy. Keep `package.lock` unchanged. In a fresh
+copy with the same cache and no network, run `blood pkg fetch --offline`.
+Stop if the fetch fails or the lock changes. Do not edit the lock to make it pass.
+
+**Blood 0.0.23 only.** If the driver reports a missing Git mirror, check the
+[mirror directory and its HEAD](https://github.com/anomalyco/blood/blob/f3fc22cb0beab5bef698feaf274a7d472deb61af/compiler/drive/pkg_git/mirror.blood#L182-L225)
+and the [origin URL](https://github.com/anomalyco/blood/blob/f3fc22cb0beab5bef698feaf274a7d472deb61af/compiler/drive/pkg_git/mirror.blood#L356-L363).
+A source archive is not a bare Git mirror. Restore the verified mirror with the
+locked commit, not just a checkout of the same files. Keep the original cache
+for rollback. For an [upgrade](#upgrade-an-existing-project), prepare the
+target release's objects separately and review changes to tags and commits
+even when the package contents match.
+
 ## Replay on Arch Linux
 
 **Executed 2026-12-29 UTC.** Arch Linux x86-64, kernel `7.3.10-arch1-1`, AMD Ryzen AI 9 HX 370, glibc 2.44, Clang 23.1.7, Bash 5.3.20, Bubblewrap 0.13.1, curl 8.24.0, GNU tar 1.35 and coreutils 9.12. The mounts assume Arch's `/usr/lib` layout and permission to create user namespaces.

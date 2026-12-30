@@ -11,6 +11,8 @@
 
 ### Added
 
+- [Offline package checks](references/toolchain.md#verify-locked-packages-offline) distinguish a missing Git mirror from a missing source file on Blood 0.0.23.
+
 - [Bloodshot 0.1.1 on Linux](references/bloodshot.md), including the source launcher, [Copper Relay contact and audio checks](references/bloodshot.md#replay-copper-relay), and historical compiler trials.
 - [Installation and first repair](README.md), the [MIT license](LICENSE), [contributor guide](CONTRIBUTING.md), [credits](CONTRIBUTORS.md), and [private security reporting instructions](SECURITY.md).
 - [Compiler upgrade and rollback replay](tests/upgrade.md) for Blood 0.0.22 and 0.0.23. The native tests catch extra pairs and lost vector writes on 0.0.22 that the ten language repairs missed.
