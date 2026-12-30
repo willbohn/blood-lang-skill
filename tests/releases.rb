@@ -72,6 +72,46 @@ class PinTest < Minitest::Test
   end
 end
 
+class GuideCheckTest < Minitest::Test
+  def validate(changed_path = nil)
+    Dir.mktmpdir do |dir|
+      FileUtils.cp_r(%w[SKILL.md references], dir)
+      if changed_path
+        path = File.join(dir, changed_path)
+        original = File.read(path)
+        edited = yield(original)
+        refute_equal original, edited
+        File.write(path, edited)
+      end
+      Open3.capture2e(RbConfig.ruby, File.expand_path('../ci/guide.rb', __dir__), chdir: dir)
+    end
+  end
+
+  def test_complete_installable_guide_passes
+    log, status = validate
+    assert status.success?, log
+    assert_match(/Checked \d+ installable Markdown files/, log)
+  end
+
+  def test_broken_local_link_fails
+    log, status = validate('SKILL.md') { |text| text + "\n[Missing](references/no-such-file.md)\n" }
+    refute status.success?
+    assert_includes log, 'Broken local link in SKILL.md'
+  end
+
+  def test_missing_skill_metadata_fails
+    log, status = validate('SKILL.md') { |text| text.sub(/^description:.*\n/, '') }
+    refute status.success?
+    assert_includes log, 'Invalid description'
+  end
+
+  def test_unindexed_reference_fails
+    log, status = validate('SKILL.md') { |text| text.gsub(/\]\(references\/cli\.md\)/, '](https://example.org/)') }
+    refute status.success?
+    assert_includes log, 'Unindexed: references/cli.md'
+  end
+end
+
 class WatchTest < Minitest::Test
   def release(id)
     { 'id' => id, 'tag_name' => "v1.0.#{id}", 'draft' => false, 'prerelease' => false,
