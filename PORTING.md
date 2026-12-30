@@ -6,6 +6,7 @@ The independent project drafts selected functions from Python, JavaScript, TypeS
 
 ## What shipped
 
+- **Checked December 30, 2026.** The [0.3.0 release](https://github.com/vincentkoc/blood-anything/releases/tag/v0.3.0) and npm package are available. The [tagged installation guide](https://github.com/vincentkoc/blood-anything/blob/8119453d9958005fea70ecec985a385c58dfc80b/docs/install.md#install-a-compiler-for-the-node-cli) lists Node 24+ and Blood 0.0.19, 0.0.20, 0.0.21, 0.0.22 or 0.0.25 on PATH. It does not list Blood 0.0.26. This is a documented limit, not a new native test. Do not downgrade an existing project to run the converter.
 - npm `@vincentkoc/blood-anything@0.1.3` requires Node 24+. The [published revision](https://github.com/vincentkoc/blood-anything/blob/65f6bd9a4d32838d967d7bcecc0e0450b42da6c4/cli/toolchain/release.mjs) lists Blood 0.0.19 and 0.0.20.
 - The [GitHub 0.1.4 preview](https://github.com/vincentkoc/blood-anything/releases/tag/v0.1.4) adds 0.0.21 and 0.0.22 on PATH. Its [built-in installer](https://github.com/vincentkoc/blood-anything/blob/v0.1.4/cli/toolchain/release.mjs) still pins 0.0.19. Neither list includes 0.0.23. This is a support gap, not a measured compiler failure.
 
