@@ -43,7 +43,20 @@ Check `hermes skills list` for `blood-lang`. In a new chat, try:
 
 > Use blood-lang to explain why `live_view` and `use_after_move` need different repairs. Show the last read and the transfer in each case.
 
-This copies the guide, its references, and the license. It doesn't install Blood, change your shell, or send data. Keep the checkout for the exercises. To update, back up your installed directory and move it aside before repeating the copy. Restore the backup to roll back.
+The copy works offline from a local checkout and doesn't need a provider
+account. It doesn't install Blood, change your shell, or send data. The guide
+and its six references were checked in a clean Hermes home on Arch Linux
+x86-64 with neither network access nor the checkout mounted. The compiler
+exercises require the separate [tested toolchain setup](references/toolchain.md#replay-on-arch-linux).
+Other hosts were not tested in this install check.
+
+If `mkdir` reports that `blood-lang` already exists, the copy stops without
+overwriting it. To update, move that directory to a new backup path outside
+the skills directory. Repeat the copy and check that Hermes lists the skill
+and can open `references/toolchain.md`. If the copy fails or is interrupted,
+move the incomplete directory out of the skills directory, then restore the
+backup to the original path. To remove the skill, move its directory out of
+the skills directory. Keep any local edits you want to retain.
 
 ## Choose a problem
 
