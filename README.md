@@ -79,6 +79,14 @@ Every six hours, GitHub Actions checks the latest compiler and lists all publish
 
 For each release, aim to record **verified**, **blocked** (with the reason), or **superseded** (by which tag) within 24 hours. Include the date and evidence in the change. If several releases arrive between checks, account for each one.
 
+Use one maintenance record for each distinct change, whether it comes from
+the scheduled watch, passive research, or a milestone replay. Match the
+upstream repository, tag or commit, and affected behavior against existing
+records before opening another. Record whether the finding is released,
+development-only, community-reported, or locally reproduced. Link the pinned
+source and a regression check before changing the guide. A failed lookup is
+unknown freshness, not a reason to change a pin or start a second watcher.
+
 1. For a new compiler, read `UPGRADE.md`, the tagged guide, and `skills/blood`. Check new idioms against source. Verify the archive against the publisher's checksums. Update the [manifest](examples/hello/package.blood), replays, guide, and references together. Rerun both exercises and the [upgrade and rollback checks](tests/upgrade.md).
 2. When either project releases, read Bloodshot's tagged `workspace.blood` and package manifests. Test the declared pin unchanged. In a separate scratch copy, try latest Blood if it differs. Isolate the stores and check `blood --version` inside each build directory before building. Record the actual compiler and store. Never downgrade the guide to make Bloodshot build.
 3. Update the [compatibility table](references/bloodshot.md#compiler-compatibility) from the verified workspace and local results. Keep the previous table under a historical heading when changing the supported Bloodshot release. Record the platform, package revision, compiler role, source result, still, store and UTC date. The offline check parses this table directly. It checks consistency, not whether a build ran. Report the packaged CLI separately.
