@@ -1,6 +1,6 @@
 # Blood Anything evaluation
 
-**Decision, 2026-12-26:** borrow the comparison method. Keep [Blood Anything](https://github.com/vincentkoc/blood-anything) optional. Do not install its skill, replace callers or make it a requirement for learning Blood.
+**Decision, 2026-12-30:** borrow the comparison method, but do not adopt [Blood Anything](https://github.com/vincentkoc/blood-anything) for the current guide baseline. Blood Anything 0.3.0 does not list Blood 0.0.26. Reopen this decision when a published converter release lists the guide's active compiler. Recheck native parity, total time and cost including the bridge, and rollback before replacing a caller. Until then, keep the verifier optional and do not downgrade a project.
 
 The independent project drafts selected functions from Python, JavaScript, TypeScript, Ruby, Go and Rust. Its [conversion rules](https://github.com/vincentkoc/blood-anything/blob/v0.1.4/docs/conversion.md) describe a subset, not whole-language equivalence. Its native comparison is not a WebAssembly test.
 
@@ -24,7 +24,7 @@ The shipping rule returns zero for members or subtotals of at least 5000 cents, 
 
 ## Native trial
 
-**Executed 2026-12-26 UTC.** The [GitHub preview](https://github.com/vincentkoc/blood-anything/releases/tag/v0.1.4) accepted Blood 0.0.22 on PATH. Its offline `doctor --language javascript --build` passed one native smoke test and two native calls. The [replay](examples/porting/README.md) compared hand-written Blood ports against trusted JavaScript inputs on Arch Linux x86-64. No converter skill or compiler was installed into the project.
+**Executed 2026-12-26 UTC and replayed 2026-12-30 JST.** The [GitHub preview](https://github.com/vincentkoc/blood-anything/releases/tag/v0.1.4) accepted Blood 0.0.22 on PATH. Its offline `doctor --language javascript --build` passed one native smoke test and two native calls. The [replay](examples/porting/README.md) compared hand-written Blood ports against trusted JavaScript inputs on Arch Linux x86-64. No converter skill or compiler was installed into the project.
 
 | Fixture | Known-good gate | Deliberate error | Repaired gate |
 | --- | --- | --- | --- |
