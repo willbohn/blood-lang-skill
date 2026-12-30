@@ -6,7 +6,7 @@ You can use the whole guide without contributing, signing up for anything, or sh
 
 A short example that fails for the right reason is particularly useful. A clearer explanation, a broken link, or a result from another platform helps too. Search [issues](https://github.com/willbohn/blood-lang-skill/issues) and [pull requests](https://github.com/willbohn/blood-lang-skill/pulls) first. Discuss large changes here before building them.
 
-For an ordinary bug, include the guide revision, OS, tool versions, a minimal example, and expected and actual output. For a compiler refusal, include the diagnostic name and first source location. [Report security concerns privately](SECURITY.md).
+For an ordinary guide or example bug, use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md). Include the guide revision, OS, tool versions, a minimal example, and expected and actual output. For a compiler refusal, include the diagnostic name and first source location. Remove private details before filing. [Report security concerns privately](SECURITY.md).
 
 ## Check a change
 
