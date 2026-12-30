@@ -1,8 +1,8 @@
 # Build and repair a Blood package
 
-The examples use [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26), tagged at `5e39bf1df33b6f948a10ad29dc8060682bf0233d`. This is the guide's tested baseline, not a requirement to migrate older projects.
+The examples use [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28), tagged at `c3b7430d145ebedb7248e0b92a86780d14c8c211`. This is the guide's tested baseline, not a requirement to migrate older projects.
 
-The [migration notes](https://github.com/anomalyco/blood/releases/download/v0.0.26/UPGRADE.md) cover cache format 43 and breaking changes. The [driver](https://github.com/anomalyco/blood/blob/5e39bf1df33b6f948a10ad29dc8060682bf0233d/compiler/drive_core/toolchain/dispatch.blood) sets the floor independently. The minimum checkout pin is `0.0.26`. Isolate `BLOOD_CACHE_DIR` as well as `HOME`. See the [upgrade and rollback results](https://github.com/willbohn/blood-lang-skill/blob/main/tests/upgrade.md) for native regressions that a clean build alone missed.
+The [migration notes](https://github.com/anomalyco/blood/releases/download/v0.0.28/UPGRADE.md) cover breaking changes. Cache format 47 arrived in 0.0.27 and stayed at 47 in 0.0.28. The [driver](https://github.com/anomalyco/blood/blob/c3b7430d145ebedb7248e0b92a86780d14c8c211/compiler/drive_core/toolchain/dispatch.blood#L42-L45) sets the floor independently. The minimum checkout pin is `0.0.26`. Isolate `BLOOD_CACHE_DIR` as well as `HOME`. See the [upgrade and rollback results](https://github.com/willbohn/blood-lang-skill/blob/main/tests/upgrade.md) for native regressions that a clean build alone missed.
 
 ## Choose the compiler
 
@@ -53,17 +53,18 @@ network-isolated sandboxes. Mount the compiler, matching `std-store` and
 run an installer, change the system compiler, alter library links or update
 host packages. If isolation or a verified dependency is missing, stop.
 
-**Example: 0.0.25 to 0.0.26.** Read the target's `share/migrations/UPGRADE.md`,
-[API diff](https://github.com/anomalyco/blood/releases/download/v0.0.26/api-diff.txt)
-and
-[upgrade guide](https://github.com/anomalyco/blood/blob/v0.0.26/docs/guide/upgrading.md).
-Check every intervening release. In the sandbox, `/compiler/blood` is the
-verified target. Keep the old pin until the rewrite. Use the override only for
-these commands:
+**Example: 0.0.26 to 0.0.28.** Read the target's `share/migrations/UPGRADE.md`,
+[API diff](https://github.com/anomalyco/blood/releases/download/v0.0.28/api-diff.txt)
+and [tagged upgrade guide](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/upgrading.md).
+Check every intervening release. The [0.0.27 notes](https://github.com/anomalyco/blood/releases/download/v0.0.27/UPGRADE.md) describe a manifest prerequisite: add the verified `source:` to each existing root `Grant` in the copy before the target's package update. Match the dependency origin without expanding its capabilities. The 0.0.26 driver does not accept this new field; run the update and rewrite with the verified target and `BLOOD_TOOLCHAIN=local`. Keep the old pin until the rewrite.
+
+For projects that used `crypto.openssl` or `tls.openssl`, the 0.0.28 notes document a manual provider and native archive migration. Do not expect the rewrite to replace those dependencies. Check the target archive and lock before proceeding offline. Upstream warns that its crypto and TLS packages are unaudited; do not use them in production.
+
+With the verified target mounted at `/compiler/blood`:
 
 ```sh
 BLOOD_TOOLCHAIN=local /compiler/blood pkg update --offline
-BLOOD_TOOLCHAIN=local /compiler/blood rewrite --to 0.0.26 --from 0.0.25
+BLOOD_TOOLCHAIN=local /compiler/blood rewrite --to 0.0.28 --from 0.0.26
 ```
 
 Inspect `package.lock`, dependency origins, capabilities and grants. Verify
@@ -73,7 +74,7 @@ Git copy first. Inspect the preview and notes. Stop for unexpected changes.
 Only then, on a clean tree:
 
 ```sh
-BLOOD_TOOLCHAIN=local /compiler/blood rewrite --to 0.0.26 --from 0.0.25 --apply
+BLOOD_TOOLCHAIN=local /compiler/blood rewrite --to 0.0.28 --from 0.0.26 --apply
 git diff
 ```
 
@@ -104,27 +105,29 @@ dependencies. Rebuild, rerun the tests and native clients, and compare the
 old reader's output with the baseline. Changing the pin back alone is not a
 rollback. Report any unverified step before proposing the upgrade.
 
-**Observed on Arch.** The rewrite changed only the pin for hello. In a separate
-byte encoder it renamed `std.sys.FileAdvice` and `std.MmapAdvice` to
+**Observed on Arch.** In the 0.0.26 → 0.0.28 hello control, the offline dependency update was unchanged. The preview and apply changed only the pin; there were no notes. A second preview found no work, and check, lint, one fresh test and the native greeting passed without the override. This does not verify a migration with external packages or data.
+
+In the historical 0.0.25 → 0.0.26 byte encoder, the rewrite renamed
+`std.sys.FileAdvice` and `std.MmapAdvice` to
 `std.sys.AccessAdvice`. The next preview said `0 files would change, 1 note.`
 Both check and build still rejected `std.bytes.Writer`. The fixture needed
 `Vec.new<u8>()`, `push`, indexed replacement and a direct vector return. All
 five native byte cases matched before, after repair and after rollback. This
 was a scripted repair, not a model trial.
 
-`--frozen` means locked and offline, not a read-only workspace store. Run `blood check` to establish a snapshot before using `--read-only-store`. For lint JSON, read `schema_version: 1` and `findings`, not `diagnostics`. Our hello run returned an empty findings array.
+`--frozen` means locked and offline, not a read-only workspace store. Run `blood check` to establish a snapshot before using `--read-only-store`. **Documented in 0.0.28:** a read-only compiler store does not prevent `build` or `test` from fetching pinned `Ffi.archives` into the package cache. Use network isolation and `BLOOD_OFFLINE=1` for offline verification. If a required archive is missing, stop. Our hello replay has no native archive dependencies. For lint JSON, read `schema_version: 1` and `findings`, not `diagnostics`.
 
 ## Choose an installation
 
 **Documented, not run.** The [host table and POSIX installer](https://github.com/anomalyco/blood/blob/41b020de0f8213cccfbd1d538d937ca0eb4b9c1a/README.md#L29-L66) cover macOS 15+ on Apple Silicon with Xcode Command Line Tools and Linux with glibc 2.27+ and Clang 16+. Linux x86-64 needs Intel Haswell or AMD Zen or newer. Linux arm64 needs Graviton2 or Raspberry Pi 5 or newer. The [Linux archive](https://github.com/anomalyco/blood/blob/41b020de0f8213cccfbd1d538d937ca0eb4b9c1a/docs/releasing.md#L103-L121) does not run on musl. The release has tarballs for those three hosts and an experimental [Windows 10/11 x86-64 ZIP](https://github.com/anomalyco/blood/blob/41b020de0f8213cccfbd1d538d937ca0eb4b9c1a/docs/windows-bootstrap.md#what-you-need).
 
-For a non-Arch POSIX user installation, review `tools/install/install.sh` at the chosen revision before running it. The default command lives in `~/.blood/bin`. With an existing driver, `blood update` installs the latest release. `blood toolchain install 0.0.26` adds that exact version. On Windows, [install each version separately](https://github.com/anomalyco/blood/blob/v0.0.26/docs/releasing.md). The Arch replay below needs neither installer nor a PATH change.
+For a non-Arch POSIX user installation, review `tools/install/install.sh` at the chosen revision before running it. The default command lives in `~/.blood/bin`. With an existing driver, `blood update` installs the latest release. `blood toolchain install 0.0.28` adds that exact version. On Windows, [install each version separately](https://github.com/anomalyco/blood/blob/v0.0.28/docs/releasing.md). The Arch replay below needs neither installer nor a PATH change.
 
 ## Read the manifest
 
-**Documented.** Each [package](https://github.com/anomalyco/blood/blob/v0.0.26/docs/guide/packages.md) needs `package.blood`. `blood new hello` scaffolds a new package. For the replay, use the existing files instead. The manifest names `hello`, selects `hello.main` for `blood run` and pins `toolchain: "0.0.26"`. The package's own `version` is optional and does not select the compiler.
+**Documented.** Each [package](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/packages.md) needs `package.blood`. `blood new hello` scaffolds a new package. For the replay, use the existing files instead. The manifest names `hello`, selects `hello.main` for `blood run` and pins `toolchain: "0.0.28"`. The package's own `version` is optional and does not select the compiler.
 
-For multiple packages, list `members` in `workspace.blood` and put the [toolchain pin](https://github.com/anomalyco/blood/blob/v0.0.26/docs/guide/packages.md) there instead. `BLOOD_OFFLINE=1` prevents automatic downloads. Unset `BLOOD_TOOLCHAIN` before checking dispatch. With a 0.0.24 manifest and the 0.0.26 Linux driver, `blood --version` printed 0.0.26 but `blood check` refused the old pin (exit 2). Check both.
+For multiple packages, list `members` in `workspace.blood` and put the [toolchain pin](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/packages.md) there instead. `BLOOD_OFFLINE=1` prevents automatic downloads. Unset `BLOOD_TOOLCHAIN` before checking dispatch. In a historical trial with a 0.0.24 manifest and the 0.0.26 Linux driver, `blood --version` printed 0.0.26 but `blood check` refused the old pin (exit 2). Check both.
 
 Use `deps` for normal dependencies and `test_deps` for test-only packages. `.Blood` follows the compiler release tag. `.Path` points to a workspace member and `.Git` selects a repository revision. Review direct `Dep.caps` and transitive `Grant` entries before running `blood pkg lock` to pin contents in `package.lock`. For upgrades, use the target driver as above. No external package was fetched in the encoder exercise.
 
@@ -146,15 +149,15 @@ even when the package contents match.
 
 ## Replay on Arch Linux
 
-**Executed 2026-12-29 UTC.** Arch Linux x86-64, kernel `7.3.10-arch1-1`, AMD Ryzen AI 9 HX 370, glibc 2.44, Clang 23.1.7, Bash 5.3.20, Bubblewrap 0.13.1, curl 8.24.0, GNU tar 1.35 and coreutils 9.12. The mounts assume Arch's `/usr/lib` layout and permission to create user namespaces.
+**Replayed 2026-12-30 UTC.** Arch Linux x86-64 with Clang 23.1.7. The mounts assume Arch's `/usr/lib` layout and permission to create user namespaces.
 
-From the `blood-lang-skill` checkout, run the [Bash replay in examples/hello](https://github.com/willbohn/blood-lang-skill/tree/main/examples/hello). It verifies `blood-0.0.26-linux-x86_64.tar.gz` before extraction. The SHA-256 below matched the GitHub asset digest and the release's `SHA256SUMS.txt`. Keep the matching `std-store` beside `blood` and mount both read-only.
+From the `blood-lang-skill` checkout, run the [Bash replay in examples/hello](https://github.com/willbohn/blood-lang-skill/tree/main/examples/hello). It verifies `blood-0.0.28-linux-x86_64.tar.gz` before extraction. The SHA-256 below matched the GitHub asset digest and the release's `SHA256SUMS.txt`. Keep the matching `std-store` beside `blood` and mount both read-only.
 
 ```text
-48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6
+6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b
 ```
 
-**Formatting.** In the package, `blood fmt` exited 2 with empty stdout. Stderr began `unknown command 'fmt'` then `formatting is not implemented yet`, followed by usage. Follow the [style guide](https://github.com/anomalyco/blood/blob/41b020de0f8213cccfbd1d538d937ca0eb4b9c1a/docs/guide/style.md) manually. `blood lint` reports findings, not formatted output. `blood rewrite --pass` applies specific migrations, not general formatting.
+**Formatting.** A historical `blood fmt` probe exited 2 with empty stdout. Stderr began `unknown command 'fmt'` then `formatting is not implemented yet`, followed by usage. Follow the [style guide](https://github.com/anomalyco/blood/blob/v0.0.28/docs/guide/style.md) manually. `blood lint` reports findings, not formatted output. `blood rewrite --pass` applies specific migrations, not general formatting.
 
 ## Results
 
@@ -162,7 +165,7 @@ From the `blood-lang-skill` checkout, run the [Bash replay in examples/hello](ht
 
 | Command | Expected and observed stdout |
 |---|---|
-| `blood --version` | `blood 0.0.26 (#9278c48e, store vintage #33f2e756)` |
+| `blood --version` | `blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)` |
 | `blood pkg lock --offline` | `pkg: 0 verified dependencies` |
 | `blood check` | `ok: check` |
 | `blood lint` | `ok: 0 lint findings` |

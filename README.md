@@ -23,7 +23,7 @@ To run it on the [tested Arch Linux x86-64 setup](references/toolchain.md#replay
 1. Run the [hello replay](examples/hello/README.md). It verifies the compiler download, prints “Hello, Blood!”, breaks the return type, and rebuilds the repaired package. Keep the printed scratch path.
 2. Run the [language replay](examples/language/README.md) with that path. It checks ten refusals by name and location. After each repair, look for `executed=3 passed=3`. A cached pass can say `executed=0`.
 
-Both replays use Bash, Clang, GNU tools, and Bubblewrap with user namespaces. Only the download needs the network. The compiler sees a scratch copy, not your checkout. Blood is pre-alpha. The examples were tested with **Blood 0.0.26**, not every host or development build.
+Both replays use Bash, Clang, GNU tools, and Bubblewrap with user namespaces. Only the download needs the network. The compiler sees a scratch copy, not your checkout. Blood is pre-alpha. The examples were tested with **Blood 0.0.28**, not every host or development build.
 
 ## Install the skill
 
@@ -128,11 +128,14 @@ The same batch reuses its draft. To retry after fixing a dependency, use a new p
 flowchart LR
   A[Scheduled read-only check] -->|Failure on current main| B[Local release check]
   B -->|New stable releases| C[Isolated previews, native trials and private draft]
-  C --> D[Guide edits and human review]
-  D -->|Approved PR merges| E[Pull-only sync and comparison]
+  C --> D[Guide edits and independent agent review]
+  D -->|Passed and delivery enabled| E[Release update PR]
+  E -->|CI passes on reviewed head| F[Merge and pull-only sync]
 ```
 
-**Optional Hermes integration.** After review and merge, use [the pre-run script](ci/maintenance-gate.sh) under the profile's `scripts/` directory with the clean `main` checkout as the working directory and [the worker instructions](ci/maintenance.md) as the prompt. This is a consumer of the existing scheduled check, not another upstream polling job. Keep weekly research separate. Use one hourly consumer with a pre-run timeout of at least 1,200 seconds. Place the optional media prefix under `$state/media` for this job. `--gate` checks the scheduled result, not upstream, on a green run. It prepares evidence before waking the model on a new batch, with a 1,100-second limit around the Ruby command. `--prepare` rechecks the failure and returns the existing directory. A failed download leaves no completed draft, so the next run retries. An interrupted review resumes until the worker saves `update.patch`, the PR text and `outcome.md`. Unchanged and completed batches skip the model. Pause the consumer to disable future runs. No step publishes changes.
+**Optional Hermes integration.** Use [the pre-run script](ci/maintenance-gate.sh) under the profile's `scripts/` directory with the clean `main` checkout as the working directory and [the worker instructions](ci/maintenance.md) as the prompt. Use one hourly consumer with a pre-run timeout of at least 1,200 seconds. Keep research separate. Place the optional media prefix under `$state/media`. On a green scheduled run, `--gate` does not query upstream. Otherwise it prepares evidence before waking the model on a new batch, with a 1,100-second limit around the Ruby command. `--prepare` rechecks the failure and returns the existing directory. A failed download leaves no completed draft, so the next run retries.
+
+The local commands never publish. A maintainer can separately authorize a delivery worker to open a PR after independent agent review and merge only after CI passes on that exact revision. The worker preserves the private draft across interruptions. A final `outcome.md` stops repeat work. Pause the consumer to stop future intake.
 
 The hourly consumer never starts trials from a scheduled result older than 12 hours. If an otherwise valid result is late, the next tick checks again without waking the worker. At 24 hours the gate reports a stale watch. Invalid workflow identity and protection checks still fail immediately.
 

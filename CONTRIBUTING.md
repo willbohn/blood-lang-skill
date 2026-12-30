@@ -41,6 +41,8 @@ AI assistance is welcome. Read and understand the whole change before requesting
 
 Don't automate submissions without maintainer permission or mass-submit fixes to newcomer issues. Tool use alone is not grounds for rejection. Reviewers judge the work and its evidence, not an AI detector.
 
+For [maintainer-authorized release updates](ci/maintenance.md#deliver-an-approved-update), independent agent review replaces the manual handoff. The PR must identify automated work and review. All branch protections still apply. This exception does not authorize other automated submissions.
+
 ## Review and conduct
 
 Explain why the change helps, how to reproduce it, and what remains untested. A failing example should fail before the fix and pass afterward. Do not weaken the test to make it pass.

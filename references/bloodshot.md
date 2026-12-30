@@ -10,12 +10,18 @@ Package revision: `f3fc22cb0beab5bef698feaf274a7d472deb61af`. Platform: Arch Lin
 
 | Bloodshot | Blood | Role | Source | Still | Store | Checked |
 |---|---|---|---|---|---|---|
-| 0.1.1 | 0.0.23 | declared | built | inspected | f36 | 2026-12-29 |
+| 0.1.1 | 0.0.23 | declared | built | inspected | f36 | 2026-12-30 |
 | 0.1.1 | 0.0.24 | trial | repaired | inspected | f37 | 2026-12-26 |
 | 0.1.1 | 0.0.25 | trial | repaired | inspected | f37 | 2026-12-27 |
 | 0.1.1 | 0.0.26 | trial | blocked | not run | f43 | 2026-12-29 |
+| 0.1.1 | 0.0.27 | trial | blocked | not run | f47 | 2026-12-30 |
+| 0.1.1 | 0.0.28 | trial | blocked | not run | f47 | 2026-12-30 |
 
 The 0.0.25 trial needed the same three source edits as 0.0.24. On 0.0.26 those edits still left `View.col_rev` and `View.row_rev` blocked in the pinned UI package. Do not replace the snapshot to make a trial pass.
+
+**Rechecked 2026-12-30 UTC.** The declared compiler built both targets with the Linux Clang warning exception below and no Blood source repairs. The Copper Relay still at 1.500 s was 1920×1080 and matched the earlier digest. The inspected preview showed legible “Send” and “Receive” labels despite the Fontconfig warning. A separate packaged CLI startup printed `bloodshot 0.1.1`; it did not verify the film.
+
+Both newer pin-only trials refused five definitions at `blood load .`: two mutable borrows in the pinned UI package (`View.col_rev` and `View.row_rev`), two missing `NotPermitted` cases and one escaping view in `record_word_collision`. Neither reached a build or still. Keep the declared pin and package revision; these probes do not establish a migration or a standalone compiler failure.
 
 ## Run the source launcher
 
