@@ -46,16 +46,16 @@ cp stdout.txt "$output/"
 sed -n '/^fn slot(/,/^}/p' wheel/main.blood > code.txt
 test -s code.txt
 ffmpeg -hide_banner -loglevel error -f lavfi -i 'color=c=0x0a0909:s=1080x1920:r=30:d=12' \
-    -vf "drawtext=fontfile=font.ttf:text='UNOFFICIAL BLOOD DEMO':fontsize=52:fontcolor=0xff6679:x=90:y=120,
+    -vf "drawtext=fontfile=font.ttf:text='UNOFFICIAL BLOOD DEMO':fontsize=52:fontcolor=0xff6679:x=70:y=120,
          drawtext=fontfile=font.ttf:text='Six-slot wheel':fontsize=88:fontcolor=0xf6f1ef:x=90:y=223,
-         drawtext=fontfile=font.ttf:text='Tick 6 wraps to slot 0':fontsize=58:fontcolor=0xf6f1ef:x=90:y=352,
+         drawtext=fontfile=font.ttf:text='6 wraps to slot 0':fontsize=78:fontcolor=0xf6f1ef:x=90:y=345,
          drawbox=x=90:y=476:w=900:h=4:color=0xff6679:t=fill,
          drawtext=fontfile=font.ttf:text='PROGRAM EXCERPT':fontsize=52:fontcolor=0xff6679:x=90:y=546,
-         drawtext=fontfile=font.ttf:textfile=code.txt:expansion=none:fontsize=56:line_spacing=22:fontcolor=0xf6f1ef:x=90:y=646,
+         drawtext=fontfile=font.ttf:textfile=code.txt:expansion=none:fontsize=65:line_spacing=23:fontcolor=0xf6f1ef:x=90:y=635,
          drawtext=fontfile=font.ttf:text='NATIVE STDOUT':fontsize=52:fontcolor=0xff6679:x=90:y=1010,
          drawtext=fontfile=font.ttf:textfile=stdout.txt:expansion=none:fontsize=104:line_spacing=28:fontcolor=0xf6f1ef:x=90:y=1120,
          drawbox=x=90:y=1550:w=900:h=4:color=0xff6679:t=fill,
-         drawtext=fontfile=font.ttf:text='BLOOD 0.0.23 IS PRE-ALPHA':fontsize=52:fontcolor=0xff6679:x=90:y=1620,
+         drawtext=fontfile=font.ttf:text='Blood 0.0.23 (pre-alpha)':fontsize=62:fontcolor=0xff6679:x=90:y=1610,
          drawtext=fontfile=font.ttf:text='Fixed ticks. No user input.':fontsize=54:fontcolor=0xf6f1ef:x=90:y=1720" \
     -an -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "$output/six-slot-wheel.mp4"
 ffprobe -v error -count_frames -show_entries \
