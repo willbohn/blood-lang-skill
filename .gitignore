@@ -1,0 +1,16 @@
+# Local credentials and agent state
+.env
+.env.*
+!.env.example
+.hermes/
+.worktrees/
+
+# Local compiler stores and generated examples
+.blood/
+__pycache__/
+*.pyc
+*.log
+examples/media/*.mp4
+examples/hello/hello-bin
+examples/hello/repaired
+examples/language/months

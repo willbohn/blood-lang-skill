@@ -1,0 +1,6 @@
+// Build the six-slot wheel as a standalone native program.
+Package {
+    name: "wheel"
+    toolchain: "0.0.23"
+    entry: "wheel.main"
+}

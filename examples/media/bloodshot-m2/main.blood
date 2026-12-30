@@ -1,0 +1,19 @@
+// Map nonnegative ticks onto a six-slot wheel.
+namespace wheel
+
+fn slot(n: u64) -> u64 {
+    n % 6
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    for tick in 5..8 {
+        let position = slot(tick)
+        std.sys.Stdio.write_out("$tick -> $position\n")?
+    }
+}
+
+test "wrap at six" {
+    assert slot(5) == 5
+    assert slot(6) == 0
+    assert slot(7) == 1
+}
