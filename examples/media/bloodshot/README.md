@@ -51,4 +51,12 @@ The CPU verifier returned `CLEAN (150 frames, 0 findings, 35 ms)`. The stills co
 
 The guide's 52 pt center spacing is a geometry claim, not a measurement from the images. The clip had 60 H.264 frames at 60 fps and a one-second AAC stream. In the decoded audio, the 20 ms window starting at clip time 0.50 s had higher RMS than the window immediately before and after it. That places the transient near contact at clip frame 30, but it is not a listening or sample-accurate sync test.
 
-The separate `./scripts/bloodshot frames target/hit.mp4 --around f30 --out target/landing.png --json` helper did not build on this host because `wand/MagickWand.h` was missing. The contact inspection instead used the PNGs exported directly by the film. No generated media or binaries belong in this record. M2 was not started.
+The separate `./scripts/bloodshot frames target/hit.mp4 --around f30 --out target/landing.png --json` helper did not build on this host because `wand/MagickWand.h` was missing. The contact inspection instead used the PNGs exported directly by the film.
+
+**Rechecked December 30, 2026.** The [tagged Linux manifest](https://github.com/anomalyco/bloodshot/blob/ff7732d4d40683674059ffa9d87e336167136947/tools/frames/package.blood) expects ImageMagick 6 headers and `MagickWand-6.Q16`. A Clang preprocessing probe with this host's ImageMagick 7.1.2 flags found `MagickWand/MagickWand.h`, not the legacy header. The helper was not rebuilt. Do not replace host libraries just for contact inspection. Use exported stills for source poses. To inspect the encoded clip instead, decode frame 30 directly with FFmpeg:
+
+```sh
+ffmpeg -n -v error -i target/hit.mp4 -vf 'select=eq(n\,30)' -frames:v 1 target/contact.png
+```
+
+Direct extraction was checked on the separate [wheel clip](../bloodshot-m2/README.md), not on a new Copper Relay render. The installed standalone CLI still does not substitute for the source workspace when building or verifying Copper Relay. Keep generated media and binaries out of Git.
