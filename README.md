@@ -141,6 +141,18 @@ The hourly consumer never starts trials from a scheduled result older than 12 ho
 
 After the existing pull-only sync runs, `ruby ci/maintenance.rb --compare "$BLOOD_INSTALLED_DIR"` compares the skill and references without overwriting local edits. Set `BLOOD_INSTALLED_DIR` to the installed skill directory to include that check in the pre-run script. A mismatch goes to stderr and does not block release intake. Run the comparison directly after delivery and inspect differences before claiming a match. A matching copy proves file identity only.
 
+## Acknowledgments
+
+Thanks to forgoneops for [BloodCraft Anything](https://github.com/forgoneops/blood-craft-anything).
+Its [evidence model](https://github.com/forgoneops/blood-craft-anything/blob/v4.3.0/evidence.blood#L3-L12)
+inspired us to distinguish what we observed in a test, what we calculated
+from the results, and what we inferred.
+
+Thanks to vincentkoc for [Blood Anything](https://github.com/vincentkoc/blood-anything).
+It inspired our [porting checks](PORTING.md): run the original and the Blood
+version on the same inputs, then compare the results before switching.
+Neither tool is required to use this guide.
+
 ## Community
 
 [Contributing](CONTRIBUTING.md) · [Contributors](CONTRIBUTORS.md) · [Private security reports](SECURITY.md) · [Changelog](CHANGELOG.md)
