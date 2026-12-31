@@ -4,6 +4,7 @@
 
 ### Changed
 
+- The [README](README.md#acknowledgments) credits BloodCraft Anything and Blood Anything for the ideas behind our evidence and porting checks.
 - Existing work keeps its own compiler. The [Bloodshot table](references/bloodshot.md#compiler-compatibility) distinguishes declared builds, repairs and blocked trials. The private runner checks a rewrite preview before proposing a pin change and waits for delayed scheduled checks without using stale results.
 - The standalone examples and guide target [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28). The [upgrade workflow](references/toolchain.md#upgrade-an-existing-project) covers the intervening 0.0.27 manifest change and how to keep native archive builds offline. Bloodshot 0.1.1 stays on its declared compiler; the 0.0.28 compatibility probe did not reach rendering.
 - Every six hours, CI checks for new stable Blood and Bloodshot releases and changed assets. Pull requests and pushes to `main` check the active guide, replay commands, and Linux archive digest offline.
