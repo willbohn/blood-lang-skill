@@ -1,12 +1,25 @@
-# Build Bloodshot 0.1.1 on Linux
+# Build Bloodshot 0.1.2 on Linux
 
-Use the [packaged CLI](https://github.com/anomalyco/bloodshot/releases/tag/v0.1.1) to check startup. To build a film, use the source archive and its [workspace](https://github.com/anomalyco/bloodshot/blob/v0.1.1/workspace.blood). Neither is required for ordinary Blood work.
+Use the [packaged CLI](https://github.com/anomalyco/bloodshot/releases/tag/v0.1.2) to check startup. To build a film, use the source archive and its [workspace](https://github.com/anomalyco/bloodshot/blob/v0.1.2/workspace.blood). Neither is required for ordinary Blood work.
 
 ## Compiler compatibility
 
-For a new film in Bloodshot 0.1.1, use the [tagged workspace](https://github.com/anomalyco/bloodshot/blob/v0.1.1/workspace.blood) and its declared Blood 0.0.23, not the guide's standalone compiler. Keep existing films on their recorded tools and assets. A successful repair in a copy does not change that default.
+For a new film in Bloodshot 0.1.2, use the [tagged workspace](https://github.com/anomalyco/bloodshot/blob/v0.1.2/workspace.blood) and its declared Blood 0.0.23, not the guide's standalone compiler. Keep existing films on their recorded tools and assets. A successful repair in a copy does not change that default.
 
 Package revision: `f3fc22cb0beab5bef698feaf274a7d472deb61af`. Platform: Arch Linux x86-64. Dates are UTC. The build covers the source CLI and Copper Relay. The still is one inspected frame, not playback, audio sync or full verification. The packaged CLI has a separate startup check. Missing combinations are untested.
+
+| Bloodshot | Blood | Role | Source | Still | Store | Checked |
+|---|---|---|---|---|---|---|
+| 0.1.2 | 0.0.23 | declared | built | inspected | f36 | 2027-01-02 |
+| 0.1.2 | 0.0.30 | trial | blocked | not run | f52 | 2027-01-02 |
+
+**Declared pin.** Both source targets built with the Linux Clang warning exception below and no Blood language source edits. The source CLI printed `bloodshot 0.0.0-local`. The 1920×1080 `f90` still was rendered twice; the inspected preview had legible “Send” and “Receive” labels and an orange marker near the receiver. This does not establish motion, contact timing or audio behavior. The verified Linux CLI archive, extracted in full in a separate offline sandbox, printed `bloodshot 0.1.2` using its bundled FFmpeg libraries without a library-path override. Startup does not test project commands.
+
+**Newer compiler trial.** Raising only the workspace pin to 0.0.30 stopped at `blood load .`: six definitions refused, with two immutable-borrow mutations in the pinned UI package, two missing `NotPermitted` cases, and escaping views in visual-text code and a review test. No build or still followed. Keep the working 0.0.23 compiler and package snapshot. This was not a migration and does not contradict the standalone 0.0.30 replay.
+
+## Historical compatibility: Bloodshot 0.1.1
+
+Same package revision, on Arch Linux x86-64. Keep the earlier setup for existing 0.1.1 films.
 
 | Bloodshot | Blood | Role | Source | Still | Store | Checked |
 |---|---|---|---|---|---|---|
@@ -25,9 +38,9 @@ Both newer pin-only trials refused five definitions at `blood load .`: two mutab
 
 ## Run the source launcher
 
-For [Bloodshot 0.1.1](https://github.com/anomalyco/bloodshot/releases/tag/v0.1.1), verify and extract `bloodshot-source-0.1.1.tar.gz` in a disposable workspace. Review the [setup script](https://github.com/anomalyco/bloodshot/blob/v0.1.1/scripts/install-toolchain.sh) and the Linux dependencies below. From the extracted root, use `./scripts/bloodshot setup` to fetch the pinned tools and packages. Use an isolated home and cache. Switch to offline builds after setup. If `pkg/abi` is missing, repeat full setup in a fresh copy. `setup --no-pkg` skips the workspace packages.
+For [Bloodshot 0.1.2](https://github.com/anomalyco/bloodshot/releases/tag/v0.1.2), verify `bloodshot-source-0.1.2.tar.gz` against its release checksum, then extract it in a disposable workspace. The [tagged setup](https://github.com/anomalyco/bloodshot/blob/v0.1.2/docs/setup.md#install-from-source) documents `./scripts/bloodshot setup`; review the [setup script](https://github.com/anomalyco/bloodshot/blob/v0.1.2/scripts/install-toolchain.sh) before using it to fetch pinned tools and packages. Use an isolated home and cache and switch to offline builds after setup. If `pkg/abi` is missing, repeat full setup in a fresh copy. `setup --no-pkg` skips the workspace packages. The local checks used the isolated archive replay below, not the installer or launcher setup.
 
-Check the [launcher overrides](https://github.com/anomalyco/bloodshot/blob/v0.1.1/scripts/resolve-blood.sh) in that scratch shell:
+Check the [launcher overrides](https://github.com/anomalyco/bloodshot/blob/v0.1.2/scripts/resolve-blood.sh) in that scratch shell:
 
 ```sh
 unset BLOOD_TOOLCHAIN BLOOD_DB
@@ -42,7 +55,7 @@ Stop if the store is missing or the versions disagree. Use `./scripts/bloodshot`
 
 ## Replay Copper Relay
 
-Use the [first-film lesson](https://github.com/anomalyco/bloodshot/blob/v0.1.1/skills/bloodshot/references/first-film.md) and the [film source](https://github.com/anomalyco/bloodshot/blob/v0.1.1/src/examples/flagship/copper_relay.blood). Keep the Vulkan driver and wgpu libraries available to the film even when you bypass the launcher.
+Use the [first-film lesson](https://github.com/anomalyco/bloodshot/blob/v0.1.2/skills/bloodshot/references/first-film.md) and the [film source](https://github.com/anomalyco/bloodshot/blob/v0.1.2/src/examples/flagship/copper_relay.blood). Keep the Vulkan driver and wgpu libraries available to the film even when you bypass the launcher. The sequence below was exercised on 0.1.1; the 0.1.2 native replay checked only one still.
 
 ```sh
 ./scripts/bloodshot verify copper_relay
@@ -61,7 +74,7 @@ Once the stills look right, render a short range to a fresh path. The end frame 
 ffprobe -v error -count_frames -show_entries stream=codec_name,width,height,nb_read_frames,r_frame_rate,duration -of compact target/hit.mp4
 ```
 
-**Observed on Arch Linux x86-64, 2026-12-26 UTC.** With software Vulkan and the Clang adjustment below, the source replay checked 150 frames with zero findings. The gap at f89 closed at f90. The shuttered pin had a softer edge than the single pose. The receiver brightened at f91. The clip contained 60 H.264 frames at 1920×1080 and 60 fps, plus one second of AAC. Contact falls at clip frame 30 (0.50 s). The decoded audio level rose there, but that doesn't establish perceived sync.
+**Observed on Bloodshot 0.1.1, Arch Linux x86-64, 2026-12-26 UTC.** With software Vulkan and the Clang adjustment below, the source replay checked 150 frames with zero findings. The gap at f89 closed at f90. The shuttered pin had a softer edge than the single pose. The receiver brightened at f91. The clip contained 60 H.264 frames at 1920×1080 and 60 fps, plus one second of AAC. Contact falls at clip frame 30 (0.50 s). The decoded audio level rose there, but that doesn't establish perceived sync.
 
 If the `frames` helper cannot find `wand/MagickWand.h`, inspect the film’s PNGs instead. They show source frames, not the decoded video.
 
@@ -81,9 +94,9 @@ Follow the [delivery QA guide](https://github.com/anomalyco/bloodshot/blob/v0.1.
 | Only the pin raised | `blood 0.0.24 (store vintage #e480e909)`, `f37` | Load refused two incomplete matches and an escaping view. |
 | Same 0.0.24 copy after the repairs below | `f37` | Loaded and built both targets. |
 
-**Linux dependencies.** Follow the [tagged setup notes](https://github.com/anomalyco/bloodshot/blob/v0.1.1/docs/setup.md#linux-headless). The [isolated replay](https://github.com/willbohn/blood-lang-skill/blob/main/ci/trial.sh) restores the 15 library packages from [the revision in scripts/BLOOD_SHA](https://github.com/anomalyco/blood/tree/f3fc22cb0beab5bef698feaf274a7d472deb61af), not the latest package tree. It doesn't run the installer. Both builds used the host's FFmpeg 9.1 headers and libraries, read-only overlays for [wgpu-native v29.0.1.1](https://github.com/gfx-rs/wgpu-native/releases/tag/v29.0.1.1) under `/usr/include` and `/usr/lib`, and Lavapipe via `VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json`. For Clang 23.1.7 both scratch copies retained `-Werror` but added `-Wno-error=deprecated-builtins` in the Linux `c_flags` in `src/package.blood`. This is a host workaround, not a change to the film.
+**Linux dependencies.** Follow the [tagged setup notes](https://github.com/anomalyco/bloodshot/blob/v0.1.2/docs/setup.md#linux-headless). The [isolated replay](https://github.com/willbohn/blood-lang-skill/blob/main/ci/trial.sh) restores the 15 library packages from [the revision in scripts/BLOOD_SHA](https://github.com/anomalyco/blood/tree/f3fc22cb0beab5bef698feaf274a7d472deb61af), not the latest package tree. It doesn't run the installer. The Arch replay used the host's FFmpeg 9.1 headers and libraries, read-only overlays for [wgpu-native v29.0.1.1](https://github.com/gfx-rs/wgpu-native/releases/tag/v29.0.1.1) under `/usr/include` and `/usr/lib`, and Lavapipe via `VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json`. With Clang 23.1.7 the scratch copies retained `-Werror` but added `-Wno-error=deprecated-builtins` in the Linux `c_flags` in `src/package.blood`. This is a host workaround, not a change to the film.
 
-**Standalone CLI.** The binary needs `libswscale.so.9`, not the host's `.10`. Following the [Linux dependency record](https://github.com/willbohn/blood-lang-skill/pull/17), verify the signatures of the archived Arch packages `ffmpeg 2:8.1.2-11`, `libbluray 1.4.0-2`, `libjxl 0.12.0-1` and `x265 4.2-2`. Extract them into a private prefix. Set `LD_LIBRARY_PATH` to its `usr/lib` only for this binary. `bloodshot --version` printed `bloodshot 0.1.1`. Don't symlink incompatible library versions.
+**Standalone CLI, historical 0.1.1 setup.** The binary needs `libswscale.so.9`, not the host's `.10`. Following the [Linux dependency record](https://github.com/willbohn/blood-lang-skill/pull/17), verify the signatures of the archived Arch packages `ffmpeg 2:8.1.2-11`, `libbluray 1.4.0-2`, `libjxl 0.12.0-1` and `x265 4.2-2`. Extract them into a private prefix. Set `LD_LIBRARY_PATH` to its `usr/lib` only for this binary. `bloodshot --version` printed `bloodshot 0.1.1`. Don't symlink incompatible library versions.
 
 ## Compiler compatibility on 0.0.26
 

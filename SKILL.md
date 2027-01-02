@@ -24,7 +24,7 @@ Use the [toolchain guide](references/toolchain.md) to build a pinned package and
 
 ## Prerequisites
 
-This guide was tested with Blood 0.0.28.
+This guide was tested with Blood 0.0.30.
 [Choose the compiler](references/toolchain.md#choose-the-compiler) before building.
 
 - **New standalone project:** verify the

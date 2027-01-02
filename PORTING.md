@@ -1,6 +1,6 @@
 # Blood Anything evaluation
 
-**Decision, 2026-12-30:** borrow the comparison method, but do not adopt [Blood Anything](https://github.com/vincentkoc/blood-anything) for the current guide baseline. Blood Anything 0.3.0 does not list Blood 0.0.28. Reopen this decision when a published converter release lists the guide's active compiler. Recheck native parity, total time and cost including the bridge, and rollback before replacing a caller. Until then, keep the verifier optional and do not downgrade a project.
+**Decision, rechecked 2027-01-02 UTC:** borrow the comparison method, but do not adopt [Blood Anything](https://github.com/vincentkoc/blood-anything) for the current guide baseline. The latest published converter, 0.3.0, does not list Blood 0.0.30. Reopen this decision when a published converter release lists the guide's active compiler. Recheck native parity, total time and cost including the bridge, and rollback before replacing a caller. Until then, keep the verifier optional and do not downgrade a project.
 
 The independent project drafts selected functions from Python, JavaScript, TypeScript, Ruby, Go and Rust. Its [conversion rules](https://github.com/vincentkoc/blood-anything/blob/v0.1.4/docs/conversion.md) describe a subset, not whole-language equivalence. Its native comparison is not a WebAssembly test.
 

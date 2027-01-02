@@ -1,6 +1,6 @@
 # Diagnose Blood language errors
 
-[Replay the ten pairs](https://github.com/willbohn/blood-lang-skill/tree/main/examples/language) with the [Blood 0.0.28 toolchain](toolchain.md). Start with the working `main.blood`. Each row below changes one rule, then restores the original. These are local exercises, not a run of the entire upstream site.
+[Replay the ten pairs](https://github.com/willbohn/blood-lang-skill/tree/main/examples/language) with the [Blood 0.0.30 toolchain](toolchain.md). Start with the working `main.blood`. Each row below changes one rule, then restores the original. These are local exercises, not a run of the entire upstream site.
 
 ## Read the first refusal
 
@@ -18,6 +18,8 @@ A `view str` borrows storage. Trace every possible origin through the return exp
 
 In 0.0.24, reading an element can lend a view. If a replacement record keeps owning fields from the old element, clone it before writing back to the same slot. See the [Bloodshot refusal and repair](bloodshot.md). For a writable vector slice use `view_of_mut()` rather than writing through a returned read-only view.
 
+**Documented in [0.0.30](https://github.com/anomalyco/blood/releases/download/v0.0.30/UPGRADE.md).** Do not rebind a lent local while an inline slot borrow derived from it is still live, including across sibling call arguments. Finish the read before rebinding, bind the replacement to a fresh local, or clone the borrowed value if it must outlive the rebind. A `view buf<T>` from that lent local cannot escape by return or storage. These cases are not additional pairs in the replay below.
+
 ## Mutate the selected vector
 
 **Executed.** `fill(mut if left { a } else { b })` passed `blood check` on 0.0.22 but left both vectors unchanged. A `match` argument did the same. On 0.0.23 and 0.0.24 both gave `invalid_inout_argument`. Put the call in each branch, as in `if left { fill(mut a) } else { fill(mut b) }`. The [native checks](https://github.com/willbohn/blood-lang-skill/blob/main/tests/upgrade.md#conditional-mutation) verified both choices on all three releases. Binding a copy to a local does not update the original.
@@ -34,7 +36,7 @@ In 0.0.24, reading an element can lend a view. If a replacement record keeps own
 
 ## Replay results
 
-**Executed 2026-12-30 UTC** on [Arch Linux x86-64](toolchain.md#replay-on-arch-linux). `blood --version` printed `blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)`. `blood pkg lock --offline` reported `pkg: 0 verified dependencies`. Both exited 0. Each broken `blood check` exited 1 with empty stdout and the expected single refusal on stderr. Locations are `main.blood` line:column. The last two rows use `blood check hello.read_clock` to isolate the definition.
+**Executed 2027-01-02 UTC** on [Arch Linux x86-64](toolchain.md#replay-on-arch-linux). `blood --version` printed `blood 0.0.30 (#b47e811c, store vintage #0a10e4f8)`. `blood pkg lock --offline` reported `pkg: 0 verified dependencies`. Both exited 0. Each broken `blood check` exited 1 with empty stdout and the expected single refusal on stderr. Locations are `main.blood` line:column. The last two rows use `blood check hello.read_clock` to isolate the definition.
 
 | Change | Expected and observed diagnostic | Location |
 |---|---|---|
