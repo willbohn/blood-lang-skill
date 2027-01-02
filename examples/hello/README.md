@@ -9,10 +9,10 @@ root=$PWD
 tmp=$(mktemp -d)
 printf 'Scratch: %s\n' "$tmp"
 cd "$tmp"
-url=https://github.com/anomalyco/blood/releases/download/v0.0.28
-archive=blood-0.0.28-linux-x86_64.tar.gz
+url=https://github.com/anomalyco/blood/releases/download/v0.0.30
+archive=blood-0.0.30-linux-x86_64.tar.gz
 curl -qfsSL --proto '=https' -O "$url/$archive"
-printf '%s  %s\n' 6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b "$archive" | sha256sum -c -
+printf '%s  %s\n' 634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab "$archive" | sha256sum -c -
 mkdir compiler work work/home work/cache work/hello
 tar -xzf "$archive" -C compiler blood blood-dev std-store
 cp "$root"/examples/hello/{main,package}.blood work/hello/
@@ -25,7 +25,7 @@ bwrap --unshare-all --die-with-parent --clearenv \
   --chdir /work/hello /bin/bash -euo pipefail <<'REPLAY'
 b=/compiler/blood
 "$b" --version | tee version
-grep -Fxq 'blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)' version
+grep -Fxq 'blood 0.0.30 (#b47e811c, store vintage #0a10e4f8)' version
 "$b" pkg lock --offline
 printf 'Hello, Blood!\n' >expected
 verify() {

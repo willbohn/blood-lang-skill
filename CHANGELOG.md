@@ -6,7 +6,7 @@
 
 - The [README](README.md#acknowledgments) credits BloodCraft Anything and Blood Anything for the ideas behind our evidence and porting checks.
 - Existing work keeps its own compiler. The [Bloodshot table](references/bloodshot.md#compiler-compatibility) distinguishes declared builds, repairs and blocked trials. The private runner checks a rewrite preview before proposing a pin change and waits for delayed scheduled checks without using stale results.
-- The standalone examples and guide target [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28). The [upgrade workflow](references/toolchain.md#upgrade-an-existing-project) covers the intervening 0.0.27 manifest change and how to keep native archive builds offline. Bloodshot 0.1.1 stays on its declared compiler; the 0.0.28 compatibility probe did not reach rendering.
+- The standalone examples and guide target [Blood 0.0.30](https://github.com/anomalyco/blood/releases/tag/v0.0.30). The [upgrade workflow](references/toolchain.md#upgrade-an-existing-project) accounts for the intervening 0.0.29 changes and the new minimum checkout pin. [Bloodshot 0.1.2](references/bloodshot.md) built and rendered an inspected still on its declared Blood 0.0.23; the 0.0.30 pin-only probe stopped at workspace load.
 - Every six hours, CI checks for new stable Blood and Bloodshot releases and changed assets. Pull requests and pushes to `main` check the active guide, replay commands, and Linux archive digest offline.
 - A scheduled failure can trigger a private update draft and independent agent review. A separately authorized worker can open a PR and merge it once CI passes on the reviewed revision. Local checks never publish or install a release.
 
@@ -14,7 +14,7 @@
 
 - [Offline package checks](references/toolchain.md#verify-locked-packages-offline) distinguish a missing Git mirror from a missing source file on Blood 0.0.23.
 
-- [Bloodshot 0.1.1 on Linux](references/bloodshot.md), including the source launcher, [Copper Relay contact and audio checks](references/bloodshot.md#replay-copper-relay), and historical compiler trials.
+- [Bloodshot on Linux](references/bloodshot.md), including the source launcher, [historical Copper Relay contact and audio checks](references/bloodshot.md#replay-copper-relay), and compiler trials.
 - [Installation and first repair](README.md), the [MIT license](LICENSE), [contributor guide](CONTRIBUTING.md), [credits](CONTRIBUTORS.md), and [private security reporting instructions](SECURITY.md).
 - [Compiler upgrade and rollback replay](tests/upgrade.md) for Blood 0.0.22 and 0.0.23. The native tests catch extra pairs and lost vector writes on 0.0.22 that the ten language repairs missed.
 - Added compiler upgrade and maintenance checks, a separate optional Bloodshot track and a [Blood Anything planner evaluation](PORTING.md).

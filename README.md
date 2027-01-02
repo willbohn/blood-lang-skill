@@ -23,7 +23,7 @@ To run it on the [tested Arch Linux x86-64 setup](references/toolchain.md#replay
 1. Run the [hello replay](examples/hello/README.md). It verifies the compiler download, prints “Hello, Blood!”, breaks the return type, and rebuilds the repaired package. Keep the printed scratch path.
 2. Run the [language replay](examples/language/README.md) with that path. It checks ten refusals by name and location. After each repair, look for `executed=3 passed=3`. A cached pass can say `executed=0`.
 
-Both replays use Bash, Clang, GNU tools, and Bubblewrap with user namespaces. Only the download needs the network. The compiler sees a scratch copy, not your checkout. Blood is pre-alpha. The examples were tested with **Blood 0.0.28**, not every host or development build.
+Both replays use Bash, Clang, GNU tools, and Bubblewrap with user namespaces. Only the download needs the network. The compiler sees a scratch copy, not your checkout. Blood is pre-alpha. The examples were tested with **Blood 0.0.30**, not every host or development build.
 
 ## Install the skill
 
@@ -111,7 +111,7 @@ Pull requests to `main` and pushes to `main` run only the [offline checks](CONTR
 
 ### Prepare a release update locally
 
-On the [tested Linux setup](references/toolchain.md#replay-on-arch-linux), use a clean checkout, Ruby, `bsdtar` and GNU `timeout`. The Bloodshot probes also need the [tagged native dependencies](https://github.com/anomalyco/bloodshot/blob/v0.1.1/docs/setup.md#linux-headless) and ImageMagick. Nothing installs these for you. For the [isolated Arch setup](references/bloodshot.md), set `BLOOD_MEDIA_ROOT` to a private directory with `ff/usr/lib`, `wgpu/include` and `wgpu/lib`. Verify the Linux x86-64 release ZIP for wgpu-native v29.0.1.1 against SHA-256 `95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a` before extraction. Keep only the verified dependencies there. A new package snapshot requires a reviewed SHA-256 in `package_snapshots`. To reuse downloaded release archives, set `BLOOD_ARCHIVES` to a directory of files named by SHA-256. The runner still checks publisher checksums and hashes the copies.
+On the [tested Linux setup](references/toolchain.md#replay-on-arch-linux), use a clean checkout, Ruby, `bsdtar` and GNU `timeout`. The Bloodshot probes also need the [tagged native dependencies](https://github.com/anomalyco/bloodshot/blob/v0.1.2/docs/setup.md#linux-headless) and ImageMagick. Nothing installs these for you. For the [isolated Arch setup](references/bloodshot.md), set `BLOOD_MEDIA_ROOT` to a private directory with `ff/usr/lib`, `wgpu/include` and `wgpu/lib`. Verify the Linux x86-64 release ZIP for wgpu-native v29.0.1.1 against SHA-256 `95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a` before extraction. Keep only the verified dependencies there. A new package snapshot requires a reviewed SHA-256 in `package_snapshots`. To reuse downloaded release archives, set `BLOOD_ARCHIVES` to a directory of files named by SHA-256. The runner still checks publisher checksums and hashes the copies.
 
 ```sh
 state="${XDG_STATE_HOME:-$HOME/.local/state}/blood-lang-reviews"

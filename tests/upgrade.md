@@ -1,10 +1,18 @@
 # Blood upgrades and rollback
 
+## Blood 0.0.28 to 0.0.30
+
+**Verified on Arch Linux x86-64, 2027-01-02 UTC.** Blood [0.0.29](https://github.com/anomalyco/blood/releases/tag/v0.0.29) was verified as an intermediate compiler and superseded by [0.0.30](https://github.com/anomalyco/blood/releases/tag/v0.0.30) for new standalone projects. The [0.0.29 API diff](https://github.com/anomalyco/blood/releases/download/v0.0.29/api-diff.txt) lists 193 removals, 182 changes and 545 additions; the [0.0.30 diff](https://github.com/anomalyco/blood/releases/download/v0.0.30/api-diff.txt) lists no signature changes relative to 0.0.29. Read both migration notes before moving a real package.
+
+The isolated [replay](#replay) exercised 0.0.28 (`f47`), 0.0.29 (`f52`), 0.0.30 (`f52`) and a fresh 0.0.28 rollback (`f47`). All three Linux compiler archives matched the published checksums and asset digests. Each pass ran two hello and 33 language tests (140 fresh executions total) and checked all ten refusal and repair pairs. Native dev/release traces, conditional writes and uncaught failure matched. Rollback reproduced the original probe output; the two `f52` passes used separate stores.
+
+In a disposable Git copy of the original 0.0.28 hello, the 0.0.30 toolchain's offline dependency update reported unchanged. Preview and apply changed only the toolchain pin, without notes. A second preview reported zero files; fresh check, lint, one test and the native greeting passed without the override. No external dependencies or user data were migrated. [Bloodshot](../references/bloodshot.md#compiler-compatibility) was a separate pin-only compatibility probe, not a source migration.
+
 ## Blood 0.0.26 to 0.0.28
 
 **Verified on Arch Linux x86-64, 2026-12-30 UTC.** The [0.0.27 release](https://github.com/anomalyco/blood/releases/tag/v0.0.27) introduced cache format 47 and explicit root grant origins. It was superseded as the standalone target by [0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28), which kept that format. All three Linux archives matched the published checksums and asset digests.
 
-The [replay](#replay) checks 0.0.26 (`f43`), 0.0.27 (`f47`), 0.0.28 (`f47`) and a fresh 0.0.26 rollback (`f43`). Each pass ran two hello and 33 language tests (140 fresh executions total), with all ten refusal and repair pairs. Native dev/release pair traces, conditional writes and the uncaught failure matched; rollback reproduced the baseline. The two `f47` runs used separate stores.
+The [replay](#replay) checked 0.0.26 (`f43`), 0.0.27 (`f47`), 0.0.28 (`f47`) and a fresh 0.0.26 rollback (`f43`). To repeat it, substitute these versions in the corresponding download and trial loops below. Each pass ran two hello and 33 language tests (140 fresh executions total), with all ten refusal and repair pairs. Native dev/release pair traces, conditional writes and the uncaught failure matched; rollback reproduced the baseline. The two `f47` runs used separate stores.
 
 Separately, the 0.0.28 bundled rewrite on the original 0.0.26 hello package reported an unchanged offline dependency update. Preview and apply changed only the pin, without notes. A second preview reported no edits; check, lint, one more fresh test and the native greeting passed. This control does not migrate grants, native archives or a Bloodshot workspace.
 
@@ -132,14 +140,14 @@ Both candidate checks exited 1 with one refusal in `main.blood` and no stdout. A
 
 ## Replay
 
-Read the [0.0.27](https://github.com/anomalyco/blood/releases/download/v0.0.27/UPGRADE.md) and [0.0.28](https://github.com/anomalyco/blood/releases/download/v0.0.28/UPGRADE.md) migration notes first. From the checkout root on [Arch Linux](../references/toolchain.md#replay-on-arch-linux), run both blocks in one Bash shell. Use a private scratch filesystem that allows execution. Only the download needs network access. Keep the printed directory for inspection, then discard it.
+Read the [0.0.29](https://github.com/anomalyco/blood/releases/download/v0.0.29/UPGRADE.md) and [0.0.30](https://github.com/anomalyco/blood/releases/download/v0.0.30/UPGRADE.md) migration notes first. From the checkout root on [Arch Linux](../references/toolchain.md#replay-on-arch-linux), run both blocks in one Bash shell. Use a private scratch filesystem that allows execution. Only the download needs network access. Keep the printed directory for inspection, then discard it.
 
 ```bash
 scratch=$(mktemp -d) && printf 'Scratch: %s\n' "$scratch"
 (
 set -euo pipefail
 cd "${scratch:?}"
-for v in 0.0.26 0.0.27 0.0.28; do
+for v in 0.0.28 0.0.29 0.0.30; do
     url=https://github.com/anomalyco/blood/releases/download/v$v
     curl -qfsSL --proto '=https' -O "$url/blood-$v-linux-x86_64.tar.gz"
 done
@@ -153,7 +161,7 @@ The [hello](../examples/hello/README.md) and [language](../examples/language/REA
 set -euo pipefail
 root=$PWD
 cd "${scratch:?}"
-for v in 0.0.26 0.0.27 0.0.28 0.0.26; do
+for v in 0.0.28 0.0.29 0.0.30 0.0.28; do
     case $v in
         0.0.22) sha=f2189452575967f00d754e8a9c67dc6a915f9d8e8110b65514dcf52547e20b7b
                 version='blood 0.0.22 (#22a8a91f, store vintage #97d9c993)' ;;
@@ -169,6 +177,10 @@ for v in 0.0.26 0.0.27 0.0.28 0.0.26; do
                 version='blood 0.0.27 (#b574eb11, store vintage #b6a0044a)' ;;
         0.0.28) sha=6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b
                 version='blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)' ;;
+        0.0.29) sha=9b79537d6096747979ea1d63d92a14aacd4a041ab8e1b4c6e8e74329ab421083
+                version='blood 0.0.29 (#60aab0c7, store vintage #0a10e4f8)' ;;
+        0.0.30) sha=634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab
+                version='blood 0.0.30 (#b47e811c, store vintage #0a10e4f8)' ;;
         *) exit 2 ;;
     esac
     archive=blood-$v-linux-x86_64.tar.gz
@@ -220,6 +232,7 @@ if [[ $3 != regressions ]]; then
             0.0.24|0.0.25) format=f37 ;;
             0.0.26) format=f43 ;;
             0.0.27|0.0.28) format=f47 ;;
+            0.0.29|0.0.30) format=f52 ;;
             *) exit 2 ;;
         esac
         test -d /work/cache/v1/ws/*/"$format"

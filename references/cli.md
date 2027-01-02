@@ -2,6 +2,8 @@
 
 **Executed 2026-12-24 UTC.** Ten of twelve cases matched on stdout, stderr and exit status. `bdu -ab` omitted a file row. `bgrep -E` gave a different diagnostic for an unknown encoding. These comparisons cover only the commands and versions below.
 
+**Release inventory, 2027-01-02 UTC.** The [Blood release feed](https://github.com/anomalyco/blood/releases) added 19 tool releases with checksum-list assets only. Their GitHub release IDs, asset metadata and checksum lists were checked for the inventory; no corresponding tool binaries were run. In particular, the newer `bdu`, `bgrep`, `bfd`, `bjq` and `bawk` tags do not supersede the replay results below.
+
 ## Environment and replay
 
 Arch Linux x86-64 (AVX2), kernel `7.3.9-arch1-1`, Bubblewrap 0.13.1, Bash 5.3.20, Python 3.14.10 and gzip 1.15. The [replay block](https://github.com/willbohn/blood-lang-skill/blob/main/examples/cli/README.md) creates the fixtures on a fresh tmpfs with no network, `LC_ALL=C`, `HOME=/tmp` and `PATH=/usr/bin`. Both commands read the same files with stdin from `/dev/null` and separate files for stdout and stderr.
