@@ -12,6 +12,9 @@
 
 ### Added
 
+- [Linux desktop (`pkg/ui`) and Electron-to-Blood migration guide](references/desktop.md), covering Clang 19+ `#embed`, pinned `wgpu-native` v29.0.1.1, `BLOOD_CC` wrapping, `$ORIGIN` `RUNPATH` and `setgid` `AT_SECURE=1` traps, Wayland/KDE Plasma integration, pre-alpha security boundaries, side-by-side coexistence/rollback, and Arch Linux `vercmp` prerelease handling.
+- Full `blood-tools` v0.3.0 17-tool inventory in [CLI comparisons](references/cli.md), plus a Bubblewrap sandbox run of `bmd` 0.1.0 (SHA-256 verified against `anomalyco/homebrew-tap` `9721f28b`).
+
 - [Offline package checks](references/toolchain.md#verify-locked-packages-offline) distinguish a missing Git mirror from a missing source file on Blood 0.0.23.
 
 - [Bloodshot on Linux](references/bloodshot.md), including the source launcher, [historical Copper Relay contact and audio checks](references/bloodshot.md#replay-copper-relay), and compiler trials.

@@ -65,7 +65,8 @@ the skills directory. Keep any local edits you want to retain.
 | Which compiler did this package actually run? | [Toolchain and manifest](references/toolchain.md) · [Upgrade and rollback](tests/upgrade.md) |
 | How do I upgrade an existing app? | [Preview the official rewrite, repair remaining issues and verify rollback](references/toolchain.md#upgrade-an-existing-project) |
 | Why does `quarter(13)` fail before the program starts? | [Refinements and runtime input](references/language.md#check-input-before-calling-the-refined-function) |
-| Can I replace GNU `du` if `bdu -ab` exits successfully? | [Five CLI comparisons](references/cli.md) · [Replay the missing file row](examples/cli/README.md) |
+| Can I replace GNU `du` if `bdu -ab` exits successfully? | [CLI comparisons & `blood-tools` v0.3.0 inventory](references/cli.md) · [Replay the missing file row](examples/cli/README.md) |
+| How do I package a Linux `pkg/ui` app or coexist alongside Electron? | [Linux desktop & Electron migration guide](references/desktop.md) |
 | How do I test a failed write or compare `race` with `race_ok`? | [Test recipes](SKILL.md#procedure) · [Upstream evidence and limits](references/sources.md) |
 | How do I make a demo? | [Design notes](references/design.md) · [Bloodshot on Linux](references/bloodshot.md) · [Optional renderer](examples/media/README.md) |
 | How do I check when picture and sound meet? | [Replay Copper Relay](references/bloodshot.md#replay-copper-relay) · [Linux evidence](examples/media/bloodshot/README.md) |
